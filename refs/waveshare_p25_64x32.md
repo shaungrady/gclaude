@@ -35,6 +35,9 @@ The numbers live in `models/ticker_common.py`; change them there after measuring
   terminal block 11.5 mm tall). 2x8 shrouded IDC at (44.07, 5.08) in the Bonnet frame,
   i.e. 44 mm from the Pi's SD end and 31 mm from its USB-C edge [B]. DC jack overhangs the
   SD end.
+- Heat sink: Adafruit #3084, 13 x 13 x 3.3 mm, on the SoC. With the SoC (~1.5 mm [E]) its top is
+  about 5 mm above the Pi's PCB, under the Bonnet (11 mm up): ~6 mm of air above it. It
+  doesn't change the stack depth or touch the mount, which is under the Pi.
 - Stack [E]: Pi PCB bottom to Bonnet PCB bottom 12.4 mm (1.4 PCB + 2.5 header base +
   8.5 socket); a mated ribbon plug with the ribbon folded over stands about 14 mm above
   the Bonnet PCB.

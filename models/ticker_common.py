@@ -60,6 +60,7 @@ PINS = [(6.5, 24.5), (153.5, 55.5)]
 PI_L, PI_W, PI_PCB = 85.0, 56.0, 1.4          # [R]
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]  # [R] from SD end / USB-C edge
 PI_UNDER = 2.0             # [E] through-hole pins and SD socket below the Pi's PCB
+HEATSINK_TOP = 1.5 + 3.3     # [E] SoC + Adafruit #3084 (13 x 13 x 3.3) above the Pi PCB; under the Bonnet
 GPIO_STACK = 11.0          # [E] Pi PCB top to Bonnet PCB bottom (2.5 header base + 8.5 socket)
 BONNET_L, BONNET_W, BONNET_PCB = 65.0, 30.66, 1.6   # [B]
 BONNET_Y0 = PI_W - BONNET_W                   # [B] the Bonnet sits on the GPIO edge
