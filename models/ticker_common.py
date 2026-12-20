@@ -1,7 +1,7 @@
-"""Shared data for the 192x32 LED ticker parts (ticker_pi_mount.py, ticker_seam_bracket.py).
+"""Shared data for the 192x32 LED ticker parts (ticker_pi_seam_mount.py, ticker_seam_bracket.py).
 
 Not a part script on its own: `python models/ticker_common.py` renders the assembly
-(three panels, two seam brackets, the Pi mount, ghost Pi and Bonnet) to
+(three panels, the Pi seam mount at seam 1-2, the seam bracket at seam 2-3, ghost Pi and Bonnet) to
 out/ticker_assembly/ticker_assembly.png.
 
 Panel frame (mm), used by every ticker model: looking at a panel's BACK,
@@ -55,11 +55,14 @@ POWER = (75.5, 39.6, 14.0, 22.0)
 PLUG_ABOVE = 4.0           # [E] ~2.5 computed (plug on a 9 mm shroud, PCB ~3 mm behind the LED face) + margin
 # Small round features near the ends of the back frame, maybe alignment pins [P].
 PINS = [(6.5, 24.5), (153.5, 55.5)]
+PIN_D, PIN_H = 2.8, 3.0   # [P] from the size drawing's side view: MEASURE
+# Large hollow bosses in the back frame, ~9 mm OD [P]; assumed flush with the insert tops: MEASURE.
+BOSSES = [(x, y) for x in (6.4, 44.3, 79.5, 115.7, 153.4) for y in (6.5, 73.5)] + [(7.0, 40.5), (153.0, 40.5)]
 
 # --- Raspberry Pi 4 + Adafruit RGB Matrix Bonnet #3211 --------------------------
 PI_L, PI_W, PI_PCB = 85.0, 56.0, 1.4          # [R]
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]  # [R] from SD end / USB-C edge
-PI_UNDER = 2.0             # [E] through-hole pins and SD socket below the Pi's PCB
+PI_UNDER = 2.5             # [E] through-hole pins and SD socket below the Pi's PCB
 HEATSINK_TOP = 1.5 + 3.3     # [E] SoC + Adafruit #3084 (13 x 13 x 3.3) above the Pi PCB; under the Bonnet
 GPIO_STACK = 11.0          # [E] Pi PCB top to Bonnet PCB bottom (2.5 header base + 8.5 socket)
 BONNET_L, BONNET_W, BONNET_PCB = 65.0, 30.66, 1.6   # [B]
@@ -111,30 +114,30 @@ def render_assembly(out: Path | None = None) -> Path:
     sys.path.insert(0, str(here.parent / "tools"))
     from render_scene import render_scenes, ORANGE, BLUE, GRAY, GREEN
     import numpy as np
-    import ticker_pi_mount as pm
+    import ticker_pi_seam_mount as pm
     import ticker_seam_bracket as sb
 
     dark = np.array([0.25, 0.25, 0.28])
     red = np.array([0.85, 0.3, 0.3])
-    mount = pm.build(layout="assembled")
-    pi_floor = pm.DERIVED["pi_floor"]
+    mount = pm.build()
+    d = dict(pm.DERIVED)
     br = sb.build(count=1)
     items = []
     for i in range(3):
         items.append((panel_ghost(i * PANEL_W), dark))
         items.append((panel_details(i * PANEL_W), red))
-    for s in (1, 2):
-        items.append((Pos(s * PANEL_W, 0, 0) * br, ORANGE))
+    items.append((Pos(2 * PANEL_W, 0, 0) * br, ORANGE))
     items.append((Pos(PANEL_W, 0, 0) * mount, BLUE))
-    items.append((pi_ghost(PANEL_W + pm.DERIVED["pi_x0"], pm.DERIVED["pi_y0"], pi_floor), GREEN))
+    items.append((pi_ghost(PANEL_W + d["pi_x0"], d["pi_y0"], d["pi_floor"]), GREEN))
     out = out or here.parent / "out" / "ticker_assembly" / "ticker_assembly.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     mid = (1.5 * PANEL_W, PANEL_H / 2, 10.0)
+    seam1 = (PANEL_W, PANEL_H / 2, 10.0)
     return render_scenes(
-        {"Whole bar": items, "Center panel": items},
-        str(out), title="Ticker back: panels (dark), plugs (red), seam brackets (orange), Pi mount (blue), Pi + Bonnet (green)",
+        {"Whole bar": items, "Seam 1-2": items},
+        str(out), title="Ticker back: panels (dark), plugs (red), seam bracket (orange), Pi seam mount (blue), Pi + Bonnet (green)",
         views=["from back left, above", "from back right, above"],
-        zoom={"Whole bar": (mid, 250.0), "Center panel": (mid, 95.0)})
+        zoom={"Whole bar": (mid, 250.0), "Seam 1-2": (seam1, 95.0)})
 
 
 if __name__ == "__main__":

@@ -1,16 +1,20 @@
-"""Seam bracket joining two neighboring LED ticker panels (print two: one per seam).
+"""Seam bracket joining panels 2 and 3 of the LED ticker (seam 1-2 is ticker_pi_seam_mount.py,
+which carries the Pi).
 
 Two straps, one along each row of brass inserts, each screwed to the end insert of
 both panels, tied together by a flat web over the seam. A fin along the inner edge
 of each strap stiffens the seam against folding, so the two LED faces stay in one
 plane. The straps sit on the panels' full-height rim bands; the web lies over the
 seam and stays low (5 mm) so the HUB75 ribbon between the panels can pass over it.
+Cable helpers: zip-tie windows through both fins (power leads, the USB-C and
+Ethernet extensions running along the bar), and a tunnel along the web under the
+HUB75 ribbon, so one tie can hold the ribbon's folded slack (the stock ribbon is
+~300 mm for an ~80 mm hop) down on the web.
 The X slots let the panels be pushed together before tightening, and take up the
 uncertainty in the insert positions (estimated from Waveshare's photo: measure).
 
-Not used: the middle inserts of each panel (the Pi mount uses the center panel's)
-and the outer end inserts of panels 1 and 3, so those stay free for the shell's
-retention rails.
+Not used: the middle inserts of each panel and the outer end inserts of panels 1
+and 3, so those stay free for the shell's retention rails.
 
 Print orientation: as modeled, the face that sits on the panels down (z = 0), fins
 up. No overhangs. PETG, 4 perimeters.
@@ -18,7 +22,7 @@ up. No overhangs. PETG, 4 perimeters.
 Model frame: the seam is at x = 0; the left panel (seen from the back) is at x < 0,
 the right one at x > 0. Y up from the panels' bottom edge, Z out of the back, 0 at
 the insert tops. In the panel frame of ticker_common, a seam bracket sits at
-x = 160 or 320.
+x = 320.
 
 Fasteners: 4 x M3 x 10 button or pan head into the inserts (straps are 5 mm).
 """
@@ -42,11 +46,18 @@ def build(
     fin_t: float = 2.4,         # fin thickness (about 5 extrusion widths)
     fin_h: float = 12.0,        # fin top above the insert tops
     web_w: float = 6.0,         # web width over the seam (clear of the end pins [P])
-    screw_d: float = 3.4,       # M3 clearance
+    screw_d: float = 3.6,       # M3 clearance, loose across the bar for the row spacing
     slot: float = 1.5,          # slot travel each way along X
     edge_r: float = 1.0,
     bottom_chamfer: float = 0.4,
-    count: int = 2,             # copies side by side on the bed (one per seam); 1 for the in-use part
+    count: int = 1,             # copies side by side on the bed
+    tie_xs: tuple = (-20.0, -8.0, 8.0, 20.0),  # zip-tie windows through each fin (x)
+    tie_w: float = 4.0,         # window width (fits ties up to ~3.6 mm wide)
+    tie_h: float = 2.6,         # window height (ties up to ~1.5 mm thick)
+    ribbon_tie: bool = True,    # tunnel along the web under the ribbon, for a tie around its folded slack
+    ribbon_y: tuple = (25.0, 53.0),  # tunnel span, open up through the top for 3 mm at each end;
+                                     # the ribbon (20.3 wide) lies on the 22 mm between, y ~29..49
+    ribbon_web_w: float = 10.0, # web width along the tunnel (clear of the end pins at y ~24.5, 55.5)
 ):
     A = (Align.MIN, Align.MIN, Align.MIN)
     half = strap_len / 2
@@ -59,6 +70,9 @@ def build(
         part = s if part is None else part + s
     part += Pos(-web_w / 2, strap_hi - 1, 0) * Box(web_w, H - 2 * strap_hi + 2, strap_t, align=A)
     part = fillet(part.edges().filter_by(Axis.Z), radius=edge_r)
+    if ribbon_tie:
+        wide = Pos(-ribbon_web_w / 2, ribbon_y[0] + 2, 0) * Box(ribbon_web_w, ribbon_y[1] - ribbon_y[0] - 4, strap_t, align=A)
+        part += fillet(wide.edges().filter_by(Axis.Z), radius=edge_r)
     part = chamfer(part.edges().group_by(Axis.Z)[0], length=bottom_chamfer)
 
     for x in (-T.END_X, T.END_X):
@@ -66,8 +80,25 @@ def build(
             sk = Pos(x, y, 0) * SlotCenterToCenter(2 * slot, screw_d)
             part -= extrude(Plane.XY * sk, amount=strap_t)
 
+    # Zip-tie windows through the fins (bridged tops, no supports).
+    for y0, y1 in ((strap_lo, strap_hi), (H - strap_hi, H - strap_lo)):
+        fy = y1 - fin_t if y0 < H / 2 else y0
+        for tx in tie_xs:
+            part -= Pos(tx - tie_w / 2, fy - 0.1, strap_t + 1.5) * Box(tie_w, fin_t + 0.2, tie_h, align=A)
+    # Ribbon tie tunnel: 1 mm floor, 4.0 x 2.4 opening along Y under a bridged roof, coming up
+    # through the top at both ends: the tie goes down one end, under the ribbon, up the other, and
+    # around the folded ribbon.
+    if ribbon_tie:
+        part -= Pos(-2.0, ribbon_y[0], 1.0) * Box(4.0, ribbon_y[1] - ribbon_y[0], 2.4, align=A)
+        for ya in (ribbon_y[0], ribbon_y[1] - 3.0):
+            part -= Pos(-2.0, ya, 1.0) * Box(4.0, 3.0, strap_t, align=A)
+
     # Clearances worth knowing: the web to the end pins, screw heads (5.7 mm) to the fins.
     pin_gap = min(abs(px - T.PANEL_W if px > T.PANEL_W / 2 else px) for px, _ in T.PINS) - web_w / 2
+    if ribbon_tie:   # the wide part of the web must stay clear of the pins in Y
+        pin_ys = [py for _, py in T.PINS]
+        assert all(py + T.PIN_D / 2 < ribbon_y[0] or py - T.PIN_D / 2 > ribbon_y[1] for py in pin_ys) or \
+            ribbon_web_w / 2 < min(abs(px - T.PANEL_W if px > 80 else px) for px, _ in T.PINS) - T.PIN_D / 2
     DERIVED.clear()
     DERIVED.update(
         web_to_pin_center=round(pin_gap, 2),

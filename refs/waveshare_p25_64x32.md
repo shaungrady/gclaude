@@ -42,25 +42,37 @@ The numbers live in `models/ticker_common.py`; change them there after measuring
   8.5 socket); a mated ribbon plug with the ribbon folded over stands about 14 mm above
   the Bonnet PCB.
 
-## Ribbon reach (Pi on the center panel)
+## Where the Pi goes (decided 2026-12-20)
+
+Every panel has its power plug mid-panel, a VH-4 whose wires come straight up and need
+6 to 10 mm before they can bend, so the Pi can't sit over the middle of any panel
+without a tall stack. It straddles the seam between panels 1 and 2 instead
+(`ticker_pi_seam_mount.py`, which is also that seam's bracket): only panel 1's OUT and
+panel 2's IN ribbon plugs and the flat ribbon between them are under it. The Bonnet
+only lines up with the Pi's two GPIO-side holes (Pi Zero spacing [B]); there its 11 mm
+male-female standoffs go male end down through the Pi into the mount.
+
+## Ribbon reach
 
 Chain: panel 1 (left seen from the back) IN <- Bonnet; panel 1 OUT -> panel 2 IN;
-panel 2 OUT -> panel 3 IN. With `ticker_pi_mount` defaults the Bonnet's plug sits at
-center-panel X ~91, so it is ~210 mm along the bar to panel 1's IN (X ~39) plus ~35 mm
-up and down: about 250 mm of the 300 mm ribbon. Neighbor hops are ~80 mm, so those
-ribbons have ~200 mm of slack to fold. The center panel is the farthest the Pi can go
-from panel 1: on panel 3 the Bonnet ribbon would need ~330 mm.
+panel 2 OUT -> panel 3 IN. The Bonnet's plug sits ~2 mm from the seam, ~122 mm along the
+bar from panel 1's IN, plus ~35 mm up and down and two folds: ~170 mm of the 300 mm
+ribbon. Neighbor hops are ~80 mm, so those ribbons have ~200 mm of slack: fold it flat
+into the panel's recess, or tie it on the seam bracket's web (tie tunnel under it).
+hzeller's default mapping shows the image the right way round with this chain, as long
+as every panel's frame arrows point up (else `--led-pixel-mapper=Rotate:180`).
 
 ## Measure on the real panels before printing
 
-1. Insert positions with calipers on one panel: end inserts from each end (16.5), middle
-   inserts from the left end seen from the back, IN side on the left (top 92.5, bottom
-   67.5), rows from the top and bottom edges (6.75). Slots allow +-1.5 mm along the bar.
-2. Thread depth of the inserts (M3 x 10 for the brackets needs ~5 mm, M3 x 8 for the
-   Pi mount ~5 mm).
-3. That the rim bands are flush with the insert tops, and their width (13).
-4. On the center panel, how far a mated HUB75 plug (ribbon folded) and the power plug
-   stand above the insert tops (design: 4 mm or less; else raise `standoff_h`).
-5. The round features near the panel ends: pin or hole, position, height above the frame.
-6. With two panels butted together, the X distance between neighboring end inserts
-   across the seam (33.0).
+Letters match the diagram `measure-panel-back.png` (panel back, IN on the left).
+
+- A: end holes from each panel end (16.5). B, C: middle holes from the left end (92.5
+  top, 67.5 bottom). D: rows from the top and bottom edges (6.75). E: row to row (66.5).
+- F: thread depth of the inserts (M3 x 8 needs ~5 mm).
+- G: a mated HUB75 plug with its ribbon folded, height above the insert tops (design 4).
+- H: the power plug with its wires bent over, height above the insert tops.
+- I: the round features near the panel ends: pin or hole, diameter, height (2.8, 3).
+- J: the big black bosses, walls and rim: level with the insert tops?
+- Also: the real ribbon length; how far the Pi's solder legs stick out under it (2.5);
+  the Pi to Bonnet board gap and the mated ribbon plug height on the Bonnet; that a
+  screw doesn't bottom out in an insert and push on the LED board (check by hand).

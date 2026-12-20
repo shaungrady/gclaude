@@ -67,5 +67,5 @@ Before designing any joint between parts (screws, inserts, snaps, dovetails, pin
 - `tools/flatten_profile.py`: resolve vendor preset inheritance into a single CLI `.ini`
 - `profiles/`: flattened PrusaSlicer `.ini` configs
 - `refs/`: reference data (controller dimensions, LED ticker panel/Pi/Bonnet in `waveshare_p25_64x32.md`, joinery library in `refs/joinery/`)
-- `models/ticker_common.py`: shared panel, Pi and Bonnet data for `ticker_pi_mount.py` and `ticker_seam_bracket.py`; run it to render the assembled ticker back
+- `models/ticker_common.py`: shared panel, Pi and Bonnet data for `ticker_pi_seam_mount.py` (Pi on the panel 1-2 seam) and `ticker_seam_bracket.py` (seam 2-3); run it to render the assembled ticker back
 - `out/`: generated, gitignored

@@ -1,0 +1,152 @@
+"""Raspberry Pi 4 mount that is also the seam bracket between panels 1 and 2 of the
+LED ticker (panel 1 is the left one seen from the back, the first in the data chain).
+
+Two wide bands, one along each row of brass inserts, each screwed to the end insert
+of both panels at the seam, carry the Pi on four short standoffs. The Pi straddles
+the seam, over the panels' end regions, where the only things below it are the flat
+ribbon plugs (panel 1 OUT, panel 2 IN) and the ribbon between them; both panels'
+power plugs (mid-panel, wires straight up) stay clear. Nothing ties the bands
+together under the Pi, so the inter-panel ribbon passes freely under it; a web beyond
+the Pi's SD end (outboard of panel 1's OUT plug) ties them into one part. A fin along
+each band's outer edge stiffens the seam against folding; the bottom fin has a gap
+under the Pi's USB-C port for the plug. Zip-tie windows through the fins hold the
+power leads, the USB-C and Ethernet extensions, and the Bonnet's ribbon.
+
+The bands are 3 mm thick everywhere: under the Pi they must clear its bottom-side
+solder legs (Ethernet, USB, GPIO; ~2.5 mm). The middle inserts of all panels stay
+free for the shell's retention rails.
+
+The Pi lies with its SD end toward panel 1, Ethernet and USB toward panel 2, and the
+GPIO edge (Bonnet) toward the panels' top. The Bonnet's ribbon plug is then near the
+seam; the ribbon runs ~125 mm along the bar to panel 1's IN.
+
+Bonnet: the Bonnet uses Pi Zero hole spacing, so only the Pi's two GPIO-side holes
+line up with it. There use the Bonnet's 11 mm male-female M2.5 standoffs, male end
+down through the Pi into this part's pilot; elsewhere M2.5 x 8 pan head screws.
+
+Print orientation: as modeled, the face that sits on the panels down (z = 0), fins
+and standoffs up. No overhangs. PETG, 4 perimeters (the standoffs are tapped).
+
+Model frame: the seam is at x = 0, panel 1 at x < 0, panel 2 at x > 0 (seen from the
+back); Y up from the panels' bottom edge; Z out of the back, 0 at the insert tops. In
+the panel frame of ticker_common it sits at x = 160.
+
+Fasteners: 4 x M3 x 8 button or pan head into the inserts.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build123d import (Axis, Box, Cylinder, Pos, Align, SlotCenterToCenter, extrude,  # noqa: E402
+                       Plane, fillet, chamfer)
+import ticker_common as T  # noqa: E402
+
+DERIVED: dict = {}
+
+
+def build(
+    plate_t: float = 3.0,        # band thickness (also under the Pi: clears its solder legs)
+    pi_floor: float = 8.0,       # Pi PCB bottom above the insert tops (clears the ribbon plugs)
+    standoff_d: float = 6.5,     # standoff OD; "insert" needs 8
+    standoff: str = "tap",       # "tap": M2.5 screws or standoff studs cut their own thread; "insert"
+    pilot_d: float = 2.5,        # M2.5 tapped, axis vertical (refs/joinery/fasteners.md)
+    insert_d: float = 4.2,       # M2.5 heat-set insert hole
+    pi_x0: float = -42.5,        # Pi's SD end (x); default centers the Pi on the seam
+    pi_y0: float = None,         # Pi's USB-C edge (y); None centers it on the panels
+    band_in: float = 4.0,        # band reaches this far past the Pi's hole rows toward the middle
+    band_lo: float = 0.75,       # band starts this far inside the panel edge
+    end_margin: float = 5.0,     # band reaches past the outermost hole or standoff
+    fin_t: float = 2.2,          # outer-edge fin
+    fin_h: float = 12.0,         # fin top above the insert tops
+    tie_web: tuple = (-53.0, -47.0),  # web tying the bands, beyond the Pi's SD end and panel 1's OUT plug
+    usbc_gap: float = 16.0,      # gap in the bottom fin under the Pi's USB-C port
+    screw_d: float = 3.6,        # M3 clearance, loose across the bar for the row spacing
+    slot: float = 1.5,           # slot travel each way along the bar
+    edge_r: float = 1.0,
+    bottom_chamfer: float = 0.4,
+    tie_xs_lo: tuple = (-5.0, 6.0, 28.0),          # zip-tie windows in the bottom fin (x)
+    tie_xs_hi: tuple = (-38.0, -26.0, -5.0, 6.0, 28.0),  # and the top fin
+    tie_w: float = 4.0,
+    tie_h: float = 2.6,
+):
+    assert standoff in ("tap", "insert"), standoff
+    if standoff == "insert":
+        assert standoff_d >= 4.6 + 2 * 1.6 - 1e-6, "wall around the M2.5 insert (4.6 OD) < 1.6 mm (refs/joinery)"
+    H = T.PANEL_H
+    if pi_y0 is None:
+        pi_y0 = (H - T.PI_W) / 2
+    hole_xs = sorted({pi_x0 + hx for hx, _ in T.PI_HOLES})
+    hole_ys = sorted({pi_y0 + hy for _, hy in T.PI_HOLES})
+    standoff_h = pi_floor - plate_t
+    assert standoff_h >= 1.0
+
+    # Plugs near the seam (seam frame): panel 1's OUT and power, panel 2's IN and power.
+    plugs = [(c[0] - T.PANEL_W, c) for c in (T.HUB_OUT, T.POWER)] + [(c[0], c) for c in (T.HUB_IN, T.POWER)]
+    pi_lo, pi_hi = pi_x0, pi_x0 + T.PI_L
+    for x, (_, cy, w, h) in plugs:
+        if T.POWER[1] == cy and abs(x - (pi_lo + pi_hi) / 2) < (T.PI_L + w) / 2:
+            raise AssertionError(f"a power plug at x={x:.1f} is under the Pi")
+    band_hi_lo = hole_ys[0] + band_in        # top of the bottom band
+    band_lo_hi = hole_ys[1] - band_in        # bottom of the top band
+    plug_y = min(cy - h / 2 for _, (_, cy, _, h) in plugs)
+    assert band_hi_lo < plug_y and band_lo_hi > H - plug_y, "bands run into the plug zone"
+
+    out_edge = T.HUB_OUT[0] - T.PANEL_W - T.HUB_OUT[2] / 2
+    assert tie_web[1] < out_edge - 1.0, f"web runs into panel 1's OUT plug at x={out_edge:.1f}"
+    x_lo = min(hole_xs[0] - end_margin, -T.END_X - end_margin, tie_web[0])
+    x_hi = max(hole_xs[1], T.END_X) + end_margin
+    A = (Align.MIN, Align.MIN, Align.MIN)
+    part = None
+    usbc_x = pi_x0 + 11.2                    # [R] USB-C center from the SD end
+    for y0, y1, outer in ((band_lo, band_hi_lo, "lo"), (band_lo_hi, H - band_lo, "hi")):
+        b = Pos(x_lo, y0, 0) * Box(x_hi - x_lo, y1 - y0, plate_t, align=A)
+        fy = y0 if outer == "lo" else y1 - fin_t
+        if outer == "lo":   # fin with a gap for the USB-C plug
+            for a, c in ((x_lo, usbc_x - usbc_gap / 2), (usbc_x + usbc_gap / 2, x_hi)):
+                if c - a > 2:
+                    b += Pos(a, fy, 0) * Box(c - a, fin_t, fin_h, align=A)
+        else:
+            b += Pos(x_lo, fy, 0) * Box(x_hi - x_lo, fin_t, fin_h, align=A)
+        part = b if part is None else part + b
+    part += Pos(tie_web[0], band_hi_lo - 1, 0) * Box(tie_web[1] - tie_web[0], band_lo_hi - band_hi_lo + 2, plate_t, align=A)
+    part = fillet(part.edges().filter_by(Axis.Z), radius=edge_r)
+    part = chamfer(part.edges().group_by(Axis.Z)[0], length=bottom_chamfer)
+
+    AC = (Align.CENTER, Align.CENTER, Align.MIN)
+    hole_d = pilot_d if standoff == "tap" else insert_d
+    for hx in hole_xs:
+        for hy in hole_ys:
+            part += Pos(hx, hy, plate_t) * Cylinder(standoff_d / 2, standoff_h, align=AC)
+            part -= Pos(hx, hy, 0) * Cylinder(hole_d / 2, pi_floor, align=AC)
+    for x in (-T.END_X, T.END_X):
+        for y in (T.ROW_Y, H - T.ROW_Y):
+            part -= extrude(Plane.XY * (Pos(x, y, 0) * SlotCenterToCenter(2 * slot, screw_d)), amount=plate_t)
+
+    # Zip-tie windows through the fins: power leads, the USB-C and Ethernet extensions,
+    # and the Bonnet's ribbon on its way to panel 1 (the left top windows).
+    for xs, fy in ((tie_xs_lo, band_lo), (tie_xs_hi, H - band_lo - fin_t)):
+        for tx in xs:
+            if fy < H / 2 and abs(tx - usbc_x) < usbc_gap / 2 + tie_w:
+                continue
+            part -= Pos(tx - tie_w / 2, fy - 0.1, plate_t + 1.5) * Box(tie_w, fin_t + 0.2, tie_h, align=A)
+
+    head = 5.7 / 2
+    DERIVED.clear()
+    DERIVED.update(
+        pi_x0=pi_x0, pi_y0=round(pi_y0, 2), pi_floor=pi_floor,
+        pi_clear_over_ribbon_plugs=round(pi_floor - T.PI_UNDER - T.PLUG_ABOVE, 2),
+        pi_legs_over_bands=round(pi_floor - T.PI_UNDER - plate_t, 2),
+        led_face_to_ribbon_plug_top=round(T.stack_depth(pi_floor), 1),
+        bonnet_idc_x=round(pi_x0 + T.IDC_AT[0], 1),
+        bonnet_ribbon_run_along_bar=round(pi_x0 + T.IDC_AT[0] - (T.HUB_IN[0] - T.PANEL_W), 1),
+        head_to_fin=round(T.ROW_Y - head - (band_lo + fin_t), 2),
+        head_to_pi_edge=round(pi_y0 - (T.ROW_Y + head), 2),
+    )
+    return part
+
+
+if __name__ == "__main__":
+    build()
+    print(DERIVED)
