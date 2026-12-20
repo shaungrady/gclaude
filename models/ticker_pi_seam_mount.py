@@ -21,8 +21,13 @@ GPIO edge (Bonnet) toward the panels' top. The Bonnet's ribbon plug is then near
 seam; the ribbon runs ~125 mm along the bar to panel 1's IN.
 
 Bonnet: the Bonnet uses Pi Zero hole spacing, so only the Pi's two GPIO-side holes
-line up with it. There use the Bonnet's 11 mm male-female M2.5 standoffs, male end
-down through the Pi into this part's pilot; elsewhere M2.5 x 8 pan head screws.
+line up with it. Nylon standoff studs can't cut a thread in PETG, so at those two holes
+the mount has a through hole with a counterbore underneath: an M2.5 x 12 screw goes up
+through the mount and the Pi into the female end of an ~11 mm male-female standoff
+(fitted female end down); the Bonnet goes on the male ends with nuts. Fit those two
+screws and standoffs before the mount goes on the panels. The other two holes take
+M2.5 x 8 steel pan head screws into tapped pilots (standoff="insert" for heat-set
+inserts instead: M2.5 x 4, 4.2 mm hole).
 
 Print orientation: as modeled, the face that sits on the panels down (z = 0), fins
 and standoffs up. No overhangs. PETG, 4 perimeters (the standoffs are tapped).
@@ -49,7 +54,7 @@ DERIVED: dict = {}
 def build(
     plate_t: float = 3.0,        # band thickness (also under the Pi: clears its solder legs)
     pi_floor: float = 8.0,       # Pi PCB bottom above the insert tops (clears the ribbon plugs)
-    standoff_d: float = 6.5,     # standoff OD; "insert" needs 8
+    standoff_d: float = None,    # standoff OD (None: 6.5 tapped, 8 with inserts)
     standoff: str = "tap",       # "tap": M2.5 screws or standoff studs cut their own thread; "insert"
     pilot_d: float = 2.5,        # M2.5 tapped, axis vertical (refs/joinery/fasteners.md)
     insert_d: float = 4.2,       # M2.5 heat-set insert hole
@@ -66,12 +71,21 @@ def build(
     slot: float = 1.5,           # slot travel each way along the bar
     edge_r: float = 1.0,
     bottom_chamfer: float = 0.4,
-    tie_xs_lo: tuple = (-5.0, 6.0, 28.0),          # zip-tie windows in the bottom fin (x)
-    tie_xs_hi: tuple = (-38.0, -26.0, -5.0, 6.0, 28.0),  # and the top fin
+    gpio_side: str = "screw_up", # GPIO-side Pi holes: "screw_up" (through + counterbore below) or as `standoff`
+    up_hole_d: float = 2.9,      # M2.5 clearance through the column
+    cbore_d: float = 5.2,        # counterbore for an M2.5 pan head (4.5 head + clearance)
+    cbore_h: float = 2.0,
+    tie_xs_lo: tuple = (-11.0, 10.0, 19.5),        # zip-tie windows in the bottom fin (x); off the seam
+    tie_xs_hi: tuple = (-38.0, -26.0, -11.0, 10.0, 19.5),  # and the top fin
+    tie_groove: float = 1.0,     # groove in the fin's outer face over each window, so a tie sits flush
+                                 # with the panel edge (the shell wall is right there)
     tie_w: float = 4.0,
     tie_h: float = 2.6,
 ):
     assert standoff in ("tap", "insert"), standoff
+    assert gpio_side in ("screw_up", "tap", "insert"), gpio_side
+    if standoff_d is None:
+        standoff_d = 8.0 if "insert" in (standoff, gpio_side) else 6.5
     if standoff == "insert":
         assert standoff_d >= 4.6 + 2 * 1.6 - 1e-6, "wall around the M2.5 insert (4.6 OD) < 1.6 mm (refs/joinery)"
     H = T.PANEL_H
@@ -115,22 +129,36 @@ def build(
     part = chamfer(part.edges().group_by(Axis.Z)[0], length=bottom_chamfer)
 
     AC = (Align.CENTER, Align.CENTER, Align.MIN)
-    hole_d = pilot_d if standoff == "tap" else insert_d
     for hx in hole_xs:
         for hy in hole_ys:
             part += Pos(hx, hy, plate_t) * Cylinder(standoff_d / 2, standoff_h, align=AC)
-            part -= Pos(hx, hy, 0) * Cylinder(hole_d / 2, pi_floor, align=AC)
+    for hx in hole_xs:
+        for hy in hole_ys:
+            mode = gpio_side if hy == hole_ys[1] else standoff
+            if mode == "screw_up":
+                part -= Pos(hx, hy, 0) * Cylinder(up_hole_d / 2, pi_floor, align=AC)
+                part -= Pos(hx, hy, 0) * Cylinder(cbore_d / 2, cbore_h, align=AC)
+            else:
+                d = pilot_d if mode == "tap" else insert_d
+                part -= Pos(hx, hy, 0) * Cylinder(d / 2, pi_floor, align=AC)
     for x in (-T.END_X, T.END_X):
         for y in (T.ROW_Y, H - T.ROW_Y):
             part -= extrude(Plane.XY * (Pos(x, y, 0) * SlotCenterToCenter(2 * slot, screw_d)), amount=plate_t)
 
-    # Zip-tie windows through the fins: power leads, the USB-C and Ethernet extensions,
-    # and the Bonnet's ribbon on its way to panel 1 (the left top windows).
-    for xs, fy in ((tie_xs_lo, band_lo), (tie_xs_hi, H - band_lo - fin_t)):
+    # Zip-tie windows through the fins, for the power leads and the USB-C and Ethernet
+    # extensions along the top and bottom edges, with a groove up the outer face and
+    # over the top so the tie sits flush with the panel edge.
+    for xs, fy, outer_y in ((tie_xs_lo, band_lo, band_lo), (tie_xs_hi, H - band_lo - fin_t, H - band_lo)):
         for tx in xs:
             if fy < H / 2 and abs(tx - usbc_x) < usbc_gap / 2 + tie_w:
                 continue
+            assert x_lo + 1.5 < tx - tie_w / 2 and tx + tie_w / 2 < x_hi - 1.5, f"tie window at x={tx} is off the part"
             part -= Pos(tx - tie_w / 2, fy - 0.1, plate_t + 1.5) * Box(tie_w, fin_t + 0.2, tie_h, align=A)
+            if tie_groove > 0:
+                gy = outer_y - tie_groove if outer_y > H / 2 else outer_y
+                gw = tie_w + 0.4
+                part -= Pos(tx - gw / 2, gy, plate_t + 1.5) * Box(gw, tie_groove, fin_h, align=A)
+                part -= Pos(tx - gw / 2, fy - 0.1, fin_h - tie_groove) * Box(gw, fin_t + 0.2, tie_groove + 0.1, align=A)
 
     head = 5.7 / 2
     DERIVED.clear()

@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build123d import Axis, Box, Compound, Pos, Align, SlotCenterToCenter, extrude, Plane, fillet, chamfer  # noqa: E402
+from build123d import Axis, Box, Compound, Polygon, Pos, Align, SlotCenterToCenter, extrude, Plane, fillet, chamfer  # noqa: E402
 import ticker_common as T  # noqa: E402
 
 DERIVED: dict = {}
@@ -40,7 +40,7 @@ DERIVED: dict = {}
 
 def build(
     strap_t: float = 5.0,       # strap and web thickness
-    strap_len: float = 48.0,    # strap length across the seam
+    strap_len: float = 50.0,    # strap length across the seam
     strap_lo: float = 1.0,      # strap edge nearest the panel edge, from that edge
     strap_hi: float = 13.0,     # strap inner edge, from the panel edge (the rim's inner edge)
     fin_t: float = 2.4,         # fin thickness (about 5 extrusion widths)
@@ -51,12 +51,12 @@ def build(
     edge_r: float = 1.0,
     bottom_chamfer: float = 0.4,
     count: int = 1,             # copies side by side on the bed
-    tie_xs: tuple = (-20.0, -8.0, 8.0, 20.0),  # zip-tie windows through each fin (x)
+    tie_xs: tuple = (-22.0, -8.0, 8.0, 22.0),  # zip-tie windows through each fin (x), clear of the screw heads
     tie_w: float = 4.0,         # window width (fits ties up to ~3.6 mm wide)
     tie_h: float = 2.6,         # window height (ties up to ~1.5 mm thick)
     ribbon_tie: bool = True,    # tunnel along the web under the ribbon, for a tie around its folded slack
-    ribbon_y: tuple = (25.0, 53.0),  # tunnel span, open up through the top for 3 mm at each end;
-                                     # the ribbon (20.3 wide) lies on the 22 mm between, y ~29..49
+    ribbon_y: tuple = (25.0, 53.0),  # tunnel span; 45-degree ramps up to the top at each end
+                                     # (open over 5.5 mm), roof between; the ribbon (20.3 wide) crosses at y ~29..49
     ribbon_web_w: float = 10.0, # web width along the tunnel (clear of the end pins at y ~24.5, 55.5)
 ):
     A = (Align.MIN, Align.MIN, Align.MIN)
@@ -85,13 +85,17 @@ def build(
         fy = y1 - fin_t if y0 < H / 2 else y0
         for tx in tie_xs:
             part -= Pos(tx - tie_w / 2, fy - 0.1, strap_t + 1.5) * Box(tie_w, fin_t + 0.2, tie_h, align=A)
-    # Ribbon tie tunnel: 1 mm floor, 4.0 x 2.4 opening along Y under a bridged roof, coming up
-    # through the top at both ends: the tie goes down one end, under the ribbon, up the other, and
-    # around the folded ribbon.
+    # Ribbon tie tunnel: 1 mm floor, 4.0 x 2.4 opening along Y under a bridged roof, with a
+    # 45-degree ramp up to the top at each end, so a tie pushed in one end turns up and out of
+    # the other by itself; it then goes around the folded ribbon lying on the roof.
     if ribbon_tie:
-        part -= Pos(-2.0, ribbon_y[0], 1.0) * Box(4.0, ribbon_y[1] - ribbon_y[0], 2.4, align=A)
-        for ya in (ribbon_y[0], ribbon_y[1] - 3.0):
-            part -= Pos(-2.0, ya, 1.0) * Box(4.0, 3.0, strap_t, align=A)
+        y0, y1 = ribbon_y
+        rise = strap_t + 0.1 - 1.0
+        roof_lo, roof_hi = y0 + rise + 1.5, y1 - rise - 1.5
+        pts = [(y0, strap_t + 0.1), (y0 + rise, 1.0), (y1 - rise, 1.0), (y1, strap_t + 0.1),
+               (roof_hi, strap_t + 0.1), (roof_hi, 3.4), (roof_lo, 3.4), (roof_lo, strap_t + 0.1)]
+        prof = Plane.YZ * Polygon(*pts, align=None)
+        part -= Pos(-2.0, 0, 0) * extrude(prof, amount=4.0)
 
     # Clearances worth knowing: the web to the end pins, screw heads (5.7 mm) to the fins.
     pin_gap = min(abs(px - T.PANEL_W if px > T.PANEL_W / 2 else px) for px, _ in T.PINS) - web_w / 2

@@ -66,9 +66,9 @@ PI_UNDER = 2.5             # [E] through-hole pins and SD socket below the Pi's 
 HEATSINK_TOP = 1.5 + 3.3     # [E] SoC + Adafruit #3084 (13 x 13 x 3.3) above the Pi PCB; under the Bonnet
 GPIO_STACK = 11.0          # [E] Pi PCB top to Bonnet PCB bottom (2.5 header base + 8.5 socket)
 BONNET_L, BONNET_W, BONNET_PCB = 65.0, 30.66, 1.6   # [B]
-BONNET_Y0 = PI_W - BONNET_W                   # [B] the Bonnet sits on the GPIO edge
+BONNET_Y0 = 26.0                              # [B] Bonnet's edge in Pi Y (its holes at 26.5 match the Pi's at 52.5); overhangs the GPIO edge 0.66
 IDC_AT = (44.07, 5.08)     # [B] 2x8 shrouded header center, Bonnet frame
-IDC_SHROUD = (25.5, 8.9, 9.1)                 # [E] standard 2x8 box header, long axis along X
+IDC_SHROUD = (28.0, 9.0, 9.1)                 # [B] 2x8 box header footprint, long axis along X; height [E]
 IDC_MATED_TOP = 14.0       # [E] mated ribbon plug plus ribbon fold above the Bonnet PCB
 RIBBON_LEN = 300.0         # [W] the 16-pin cable shipped with the standard panel ("~30cm")
 

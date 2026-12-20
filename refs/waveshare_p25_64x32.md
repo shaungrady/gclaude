@@ -57,8 +57,10 @@ male-female standoffs go male end down through the Pi into the mount.
 Chain: panel 1 (left seen from the back) IN <- Bonnet; panel 1 OUT -> panel 2 IN;
 panel 2 OUT -> panel 3 IN. The Bonnet's plug sits ~2 mm from the seam, ~122 mm along the
 bar from panel 1's IN, plus ~35 mm up and down and two folds: ~170 mm of the 300 mm
-ribbon. Neighbor hops are ~80 mm, so those ribbons have ~200 mm of slack: fold it flat
-into the panel's recess, or tie it on the seam bracket's web (tie tunnel under it).
+ribbon. Neighbor hops are ~80 mm, so those ribbons have ~200 mm of slack. Under the Pi
+there's only ~1.5 mm over the plugs, so at seam 1-2 loop the slack out past the Pi's SD
+end and fold it flat into panel 1's recess; at seam 2-3 tie it on the bracket's web (tie
+tunnel under it). Or use ~100 mm 2x8 IDC ribbons for the two hops.
 hzeller's default mapping shows the image the right way round with this chain, as long
 as every panel's frame arrows point up (else `--led-pixel-mapper=Rotate:180`).
 
@@ -71,8 +73,12 @@ Letters match the diagram `measure-panel-back.png` (panel back, IN on the left).
 - F: thread depth of the inserts (M3 x 8 needs ~5 mm).
 - G: a mated HUB75 plug with its ribbon folded, height above the insert tops (design 4).
 - H: the power plug with its wires bent over, height above the insert tops.
-- I: the round features near the panel ends: pin or hole, diameter, height (2.8, 3).
+- I: the round features near the panel ends: position, pin or hole, diameter, height.
+- K: the IN, PWR and OUT connector edges from the left end and the bottom edge, and which
+  way the power plug goes in (straight down or from the side).
 - J: the big black bosses, walls and rim: level with the insert tops?
 - Also: the real ribbon length; how far the Pi's solder legs stick out under it (2.5);
-  the Pi to Bonnet board gap and the mated ribbon plug height on the Bonnet; that a
-  screw doesn't bottom out in an insert and push on the LED board (check by hand).
+  the Pi to Bonnet board gap (~11, the standoff length) and the mated ribbon plug height
+  on the Bonnet; the heat sink top to the Bonnet's underside pins; the right-angle USB-C
+  plug's head past the port (must stay under ~10 mm); the Ethernet plug plus boot length;
+  that a screw doesn't bottom out in an insert and push on the LED board (check by hand).
