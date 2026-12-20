@@ -36,7 +36,8 @@ Notes:
 
 The bundled profiles are Prusa's stock presets (2 perimeters, 15% infill), tuned for looks.
 For load-bearing parts pass `--set perimeters=4 --set fill_density=40%` (or more) to slice.py; perimeters add more strength than infill.
-Profiles: `mk3s_pla_0.15mm.ini` (detail), `mk3s_pla_0.20mm.ini` (default), `mk3s_pla_0.30mm.ini` (draft).
+Profiles: `mk3s_pla_0.15mm.ini` (detail), `mk3s_pla_0.20mm.ini` (default), `mk3s_pla_0.30mm.ini` (draft),
+`mk3s_petg_0.20mm.ini` (Prusament PETG, 0.20mm QUALITY; pass it with `--profile`).
 Regenerate or add filaments with `tools/flatten_profile.py` against `/usr/share/PrusaSlicer/profiles/PrusaResearch.ini`.
 The MK3S+ takes plain `.gcode` (not binary `.bgcode`).
 
@@ -65,5 +66,6 @@ Before designing any joint between parts (screws, inserts, snaps, dovetails, pin
 - `tools/slice.py`: PrusaSlicer CLI wrapper, parses estimates from G-code
 - `tools/flatten_profile.py`: resolve vendor preset inheritance into a single CLI `.ini`
 - `profiles/`: flattened PrusaSlicer `.ini` configs
-- `refs/`: reference data (controller dimensions, joinery library in `refs/joinery/`)
+- `refs/`: reference data (controller dimensions, LED ticker panel/Pi/Bonnet in `waveshare_p25_64x32.md`, joinery library in `refs/joinery/`)
+- `models/ticker_common.py`: shared panel, Pi and Bonnet data for `ticker_pi_mount.py` and `ticker_seam_bracket.py`; run it to render the assembled ticker back
 - `out/`: generated, gitignored

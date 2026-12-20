@@ -1,0 +1,140 @@
+"""Shared data for the 192x32 LED ticker parts (ticker_pi_mount.py, ticker_seam_bracket.py).
+
+Not a part script on its own: `python models/ticker_common.py` renders the assembly
+(three panels, two seam brackets, the Pi mount, ghost Pi and Bonnet) to
+out/ticker_assembly/ticker_assembly.png.
+
+Panel frame (mm), used by every ticker model: looking at a panel's BACK,
+  X along the panel's length from its left edge (as seen from the back),
+  Y up from its bottom edge,
+  Z out of the back, 0 at the tops of the brass inserts (the back frame plane);
+  the LED face is at Z = -PANEL_T and faces -Z.
+Seen from the front, +X runs right to left.
+
+Sources (see refs/waveshare_p25_64x32.md):
+  [W] Waveshare RGB-Matrix-P2.5-64x32 product page, size drawing: 160 x 80 x 14.5.
+  [P] Estimated from Waveshare's back-view photo ("headers definition"), about
+      +-1 mm. MEASURE these on the real panel before printing.
+  [B] Adafruit RGB Matrix Bonnet EAGLE board file (adafruit/Adafruit-RGB-Matrix-Bonnet-PCB).
+  [R] Raspberry Pi 4 mechanical drawing (85 x 56, M2.5 holes 58 x 49, 3.5 from edges).
+  [E] Estimate (generic part heights), not from a drawing.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from build123d import Box, Compound, Cylinder, Pos, Align
+
+A = (Align.MIN, Align.MIN, Align.MIN)
+AC = (Align.CENTER, Align.CENTER, Align.MIN)
+
+# --- Panel (Waveshare P2.5 64x32, standard) ---------------------------------
+PANEL_W = 160.0            # [W]
+PANEL_H = 80.0             # [W]
+PANEL_T = 14.5             # [W] LED face to back frame plane
+ROW_Y = 6.75               # [P] insert rows, from the bottom and top edges
+END_X = 16.5               # [P] end inserts, from each end (both rows)
+MID_TOP_X = 92.5           # [P] middle insert, top row, from the left (seen from back)
+MID_BOT_X = 67.5           # [P] middle insert, bottom row
+RIM = 13.0                 # [P] full-height rim band along top and bottom edges
+
+
+def inserts() -> list[tuple[float, float]]:
+    """All six M3 brass inserts, panel frame."""
+    lo, hi = ROW_Y, PANEL_H - ROW_Y
+    return [(END_X, lo), (MID_BOT_X, lo), (PANEL_W - END_X, lo),
+            (END_X, hi), (MID_TOP_X, hi), (PANEL_W - END_X, hi)]
+
+
+# Connectors on the PCB in the recess: (x center, y center, w, h) [P], and how far a
+# mated plug plus its cable bend stands above the insert tops [E]: MEASURE.
+HUB_IN = (39.4, 38.7, 12.0, 34.0)
+HUB_OUT = (120.4, 38.7, 12.0, 34.0)
+POWER = (75.5, 39.6, 14.0, 22.0)
+PLUG_ABOVE = 4.0           # [E] ~2.5 computed (plug on a 9 mm shroud, PCB ~3 mm behind the LED face) + margin
+# Small round features near the ends of the back frame, maybe alignment pins [P].
+PINS = [(6.5, 24.5), (153.5, 55.5)]
+
+# --- Raspberry Pi 4 + Adafruit RGB Matrix Bonnet #3211 --------------------------
+PI_L, PI_W, PI_PCB = 85.0, 56.0, 1.4          # [R]
+PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]  # [R] from SD end / USB-C edge
+PI_UNDER = 2.0             # [E] through-hole pins and SD socket below the Pi's PCB
+GPIO_STACK = 11.0          # [E] Pi PCB top to Bonnet PCB bottom (2.5 header base + 8.5 socket)
+BONNET_L, BONNET_W, BONNET_PCB = 65.0, 30.66, 1.6   # [B]
+BONNET_Y0 = PI_W - BONNET_W                   # [B] the Bonnet sits on the GPIO edge
+IDC_AT = (44.07, 5.08)     # [B] 2x8 shrouded header center, Bonnet frame
+IDC_SHROUD = (25.5, 8.9, 9.1)                 # [E] standard 2x8 box header, long axis along X
+IDC_MATED_TOP = 14.0       # [E] mated ribbon plug plus ribbon fold above the Bonnet PCB
+RIBBON_LEN = 300.0         # [W] the 16-pin cable shipped with the standard panel ("~30cm")
+
+
+def stack_depth(pi_floor: float) -> float:
+    """LED face to the top of the Bonnet's ribbon plug, for a Pi whose PCB bottom is
+    pi_floor above the insert tops."""
+    return PANEL_T + pi_floor + PI_PCB + GPIO_STACK + BONNET_PCB + IDC_MATED_TOP
+
+
+def panel_ghost(x0: float = 0.0) -> Compound:
+    """A panel as a slab with its inserts and connector keep-outs, for scenes."""
+    body = Pos(x0, 0, -PANEL_T) * Box(PANEL_W, PANEL_H, PANEL_T, align=A)
+    recess = Pos(x0 + 8, RIM, -PANEL_T + 3) * Box(PANEL_W - 16, PANEL_H - 2 * RIM, PANEL_T - 3, align=A)
+    return body - recess
+
+
+def panel_details(x0: float = 0.0) -> Compound:
+    parts = [Pos(x0 + x, y, -1) * Cylinder(2.6, 1.0, align=AC) for x, y in inserts()]
+    for cx, cy, w, h in (HUB_IN, HUB_OUT, POWER):
+        parts.append(Pos(x0 + cx, cy, -PANEL_T + 3) * Box(w, h, PANEL_T - 3 + PLUG_ABOVE, align=AC))
+    return Compound(children=parts)
+
+
+def pi_ghost(x0: float, y0: float, z0: float) -> Compound:
+    """Pi 4 + Bonnet, GPIO edge toward +Y, SD end at x0. z0 = Pi PCB bottom."""
+    pi = Pos(x0, y0, z0) * Box(PI_L, PI_W, PI_PCB, align=A)
+    top = z0 + PI_PCB
+    eth = Pos(x0 + PI_L - 21 + 2, y0 + 45.75 - 8, top) * Box(21, 16, 13.5, align=A)   # [R]
+    usb = Pos(x0 + PI_L - 17 + 2, y0 + 1.5, top) * Box(17, 33, 16, align=A)          # [R] USB 2 and 3 stacks
+    hdr = Pos(x0 + 7, y0 + PI_W - 5.5, top) * Box(51, 5, GPIO_STACK, align=A)
+    bz = top + GPIO_STACK
+    bon = Pos(x0, y0 + BONNET_Y0, bz) * Box(BONNET_L, BONNET_W, BONNET_PCB, align=A)
+    ix, iy = IDC_AT
+    sl, sw, sh = IDC_SHROUD
+    idc = Pos(x0 + ix, y0 + BONNET_Y0 + iy, bz + BONNET_PCB) * Box(sl, sw, IDC_MATED_TOP, align=AC)
+    return Compound(children=[pi, eth, usb, hdr, bon, idc])
+
+
+def render_assembly(out: Path | None = None) -> Path:
+    here = Path(__file__).resolve().parent
+    sys.path.insert(0, str(here))
+    sys.path.insert(0, str(here.parent / "tools"))
+    from render_scene import render_scenes, ORANGE, BLUE, GRAY, GREEN
+    import numpy as np
+    import ticker_pi_mount as pm
+    import ticker_seam_bracket as sb
+
+    dark = np.array([0.25, 0.25, 0.28])
+    red = np.array([0.85, 0.3, 0.3])
+    mount = pm.build(layout="assembled")
+    pi_floor = pm.DERIVED["pi_floor"]
+    br = sb.build(count=1)
+    items = []
+    for i in range(3):
+        items.append((panel_ghost(i * PANEL_W), dark))
+        items.append((panel_details(i * PANEL_W), red))
+    for s in (1, 2):
+        items.append((Pos(s * PANEL_W, 0, 0) * br, ORANGE))
+    items.append((Pos(PANEL_W, 0, 0) * mount, BLUE))
+    items.append((pi_ghost(PANEL_W + pm.DERIVED["pi_x0"], pm.DERIVED["pi_y0"], pi_floor), GREEN))
+    out = out or here.parent / "out" / "ticker_assembly" / "ticker_assembly.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    mid = (1.5 * PANEL_W, PANEL_H / 2, 10.0)
+    return render_scenes(
+        {"Whole bar": items, "Center panel": items},
+        str(out), title="Ticker back: panels (dark), plugs (red), seam brackets (orange), Pi mount (blue), Pi + Bonnet (green)",
+        views=["from back left, above", "from back right, above"],
+        zoom={"Whole bar": (mid, 250.0), "Center panel": (mid, 95.0)})
+
+
+if __name__ == "__main__":
+    print(render_assembly())
