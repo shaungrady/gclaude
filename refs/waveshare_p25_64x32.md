@@ -64,15 +64,18 @@ tunnel under it). Or use ~100 mm 2x8 IDC ribbons for the two hops.
 hzeller's default mapping shows the image the right way round with this chain, as long
 as every panel's frame arrows point up (else `--led-pixel-mapper=Rotate:180`).
 
-## Measured (owner, 2026-12-21, one panel)
+## Measured (owner, 2026-12-21, calipers, unrounded)
 
-A 17 (end inserts from the end), B 91.5 and C 67 (middle inserts, top and bottom, from
-the left end), E 65 (rows, center to center; inside 62 and outside 68 across one pair,
-so 3 mm holes), full height 79.25. Direct edge-to-row readings (6.25 to 6.75) don't close
-with 79.25 - 65, so the models assume centered rows, 7.125 from each edge; only E and the
-seam holes locate the printed parts, and D only moves their outer edges (~5 mm from the
-shell rails' legs). B + C = 158.5, not 160: check B and C on a second panel. F: at least
-5 mm (the panels' magnetic posts have 5 mm threads); screws are sized to leave 1 mm.
+Back frame height 78.77. One top/bottom hole pair: inside edges 62.32, outside 67.39, so
+holes 2.54 (M3 thread) and rows 64.86 apart. Left end to the middle holes' near edges:
+top 90.22, bottom 65.42 (centers 91.49, 66.69). Facing hole edges: bottom left to middle
+47.39 (49.93 centers); across the seam of two butted panels 31.85 (34.39 centers). The
+backs taper in from the LED face, so with the panels flat and touching at their faces the
+seam holes may be up to ~35.6 apart; the parts are centered on 35.0 and their slots take
+32.0 to 38.0. Re-measure the seam with both panels face down on a flat table. Rows assumed centered (6.96 from each edge). The
+owner reads the middle holes as mirror images, which implies a back frame ~158 long;
+unresolved, and it doesn't affect the printed parts. F: at least 5 mm (the magnetic
+posts have 5 mm threads); screws leave 1 mm.
 
 ## Measure on the real panels before printing
 

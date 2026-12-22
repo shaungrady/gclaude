@@ -32,13 +32,18 @@ AC = (Align.CENTER, Align.CENTER, Align.MIN)
 
 # --- Panel (Waveshare P2.5 64x32, standard) ---------------------------------
 PANEL_W = 160.0            # [W] (not measured)
-PANEL_H = 79.25            # [M] measured 2026-12-21 (Waveshare's drawing says 80)
-ROW_Y = (79.25 - 65.0) / 2 # [M] rows 65 apart center to center (inside 62, outside 68, 3 mm
-                           # holes), assumed centered: 7.125 from each edge. Direct edge readings
-                           # (6.25 to 6.75) don't close with the height; only the 65 is used.
-END_X = 17.0               # [M] end inserts from each end
-MID_TOP_X = 91.5           # [M] middle insert, top row, from the left (seen from back)
-MID_BOT_X = 67.0           # [M] middle insert, bottom row (not point symmetric with B by 1.5)
+PANEL_H = 78.77            # [M] back frame height, calipers 2026-12-21; the back tapers in from
+                           # the LED face, which is presumably Waveshare's 80
+ROW_SPAN = (62.32 + 67.39) / 2  # [M] rows center to center, from inside 62.32 and outside 67.39
+                           # edge spans of one hole pair: 64.86, holes 2.54 (M3 thread minor)
+ROW_Y = (PANEL_H - ROW_SPAN) / 2   # rows assumed centered: 6.96 from each edge
+END_X = 17.5               # seam holes 35.0 apart, centered in the possible range: the owner read
+                           # 34.39 across two butted panels (facing edges 31.85 + 2.54), but the
+                           # backs taper in from the LED face, so panels butted flat at their faces
+                           # may put them up to ~35.6 apart (inferred). The +-1.5 slots at each
+                           # hole cover 32.0 to 38.0. Re-measure with both panels face down, flat.
+MID_TOP_X = 90.22 + 1.27   # [M] middle insert, top row, from the left end (seen from back): 91.49
+MID_BOT_X = 65.42 + 1.27   # [M] middle insert, bottom row: 66.69 (owner: mirrored; frame ~158 long)
 PANEL_T = 14.5             # [W] LED face to back frame plane
 RIM = 13.0                 # [P] full-height rim band along top and bottom edges
 
