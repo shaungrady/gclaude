@@ -36,7 +36,8 @@ Model frame: the seam is at x = 0, panel 1 at x < 0, panel 2 at x > 0 (seen from
 back); Y up from the panels' bottom edge; Z out of the back, 0 at the insert tops. In
 the panel frame of ticker_common it sits at x = 160.
 
-Fasteners: 4 x M3 x 8 button or pan head into the inserts.
+Fasteners: 4 x M3 x 6 button head into the inserts (3 mm plate + 3 mm of thread; keep the
+thread in the insert at least 1 mm short of its depth, which is 5 mm or more).
 """
 from __future__ import annotations
 
@@ -54,7 +55,7 @@ DERIVED: dict = {}
 def build(
     plate_t: float = 3.0,        # band thickness (also under the Pi: clears its solder legs)
     pi_floor: float = 8.0,       # Pi PCB bottom above the insert tops (clears the ribbon plugs)
-    standoff_d: float = None,    # standoff OD (None: 6.5 tapped, 8 with inserts)
+    standoff_d: float = None,    # standoff OD (None: 6.0 tapped, 8 with inserts)
     standoff: str = "tap",       # "tap": M2.5 screws or standoff studs cut their own thread; "insert"
     pilot_d: float = 2.5,        # M2.5 tapped, axis vertical (refs/joinery/fasteners.md)
     insert_d: float = 4.2,       # M2.5 heat-set insert hole
@@ -63,8 +64,8 @@ def build(
     band_in: float = 4.0,        # band reaches this far past the Pi's hole rows toward the middle
     band_lo: float = 0.75,       # band starts this far inside the panel edge
     end_margin: float = 5.0,     # band reaches past the outermost hole or standoff
-    fin_t: float = 2.2,          # outer-edge fin
-    fin_h: float = 12.0,         # fin top above the insert tops
+    fin_t: float = 2.25,         # outer-edge fin (5 extrusion widths)
+    fin_h: float = 12.0,         # fin top above the insert tops (the shell's rails sit 16 up: keep 4 clear)
     tie_web: tuple = (-53.0, -47.0),  # web tying the bands, beyond the Pi's SD end and panel 1's OUT plug
     usbc_gap: float = 16.0,      # gap in the bottom fin under the Pi's USB-C port
     screw_d: float = 3.6,        # M3 clearance, loose across the bar for the row spacing
@@ -76,7 +77,7 @@ def build(
     cbore_d: float = 5.2,        # counterbore for an M2.5 pan head (4.5 head + clearance)
     cbore_h: float = 2.0,
     tie_xs_lo: tuple = (-11.0, 10.0, 19.5),        # zip-tie windows in the bottom fin (x); off the seam
-    tie_xs_hi: tuple = (-38.0, -26.0, -11.0, 10.0, 19.5),  # and the top fin
+    tie_xs_hi: tuple = (),       # top fin: none (the shell's top rail runs over it; shell spec Dec 21)
     tie_groove: float = 1.0,     # groove in the fin's outer face over each window, so a tie sits flush
                                  # with the panel edge (the shell wall is right there)
     tie_w: float = 4.0,
@@ -85,7 +86,7 @@ def build(
     assert standoff in ("tap", "insert"), standoff
     assert gpio_side in ("screw_up", "tap", "insert"), gpio_side
     if standoff_d is None:
-        standoff_d = 8.0 if "insert" in (standoff, gpio_side) else 6.5
+        standoff_d = 8.0 if "insert" in (standoff, gpio_side) else 6.0   # 6.0: inside the Pi's 6 mm hole keep-out pads
     if standoff == "insert":
         assert standoff_d >= 4.6 + 2 * 1.6 - 1e-6, "wall around the M2.5 insert (4.6 OD) < 1.6 mm (refs/joinery)"
     H = T.PANEL_H
@@ -161,9 +162,10 @@ def build(
                 part -= Pos(tx - gw / 2, fy - 0.1, fin_h - tie_groove) * Box(gw, fin_t + 0.2, tie_groove + 0.1, align=A)
 
     head = 5.7 / 2
+    assert fin_h <= 12.0 + 1e-6, "fins must stay 4 mm under the shell's rails (16 above the inserts)"
     DERIVED.clear()
     DERIVED.update(
-        pi_x0=pi_x0, pi_y0=round(pi_y0, 2), pi_floor=pi_floor,
+        pi_x0=pi_x0, pi_y0=round(pi_y0, 2), pi_floor=pi_floor, standoff_d=standoff_d,
         pi_clear_over_ribbon_plugs=round(pi_floor - T.PI_UNDER - T.PLUG_ABOVE, 2),
         pi_legs_over_bands=round(pi_floor - T.PI_UNDER - plate_t, 2),
         led_face_to_ribbon_plug_top=round(T.stack_depth(pi_floor), 1),

@@ -64,6 +64,16 @@ tunnel under it). Or use ~100 mm 2x8 IDC ribbons for the two hops.
 hzeller's default mapping shows the image the right way round with this chain, as long
 as every panel's frame arrows point up (else `--led-pixel-mapper=Rotate:180`).
 
+## Measured (owner, 2026-12-21, one panel)
+
+A 17 (end inserts from the end), B 91.5 and C 67 (middle inserts, top and bottom, from
+the left end), E 65 (rows, center to center; inside 62 and outside 68 across one pair,
+so 3 mm holes), full height 79.25. Direct edge-to-row readings (6.25 to 6.75) don't close
+with 79.25 - 65, so the models assume centered rows, 7.125 from each edge; only E and the
+seam holes locate the printed parts, and D only moves their outer edges (~5 mm from the
+shell rails' legs). B + C = 158.5, not 160: check B and C on a second panel. F: at least
+5 mm (the panels' magnetic posts have 5 mm threads); screws are sized to leave 1 mm.
+
 ## Measure on the real panels before printing
 
 Letters match the diagram `measure-panel-back.png` (panel back, IN on the left).

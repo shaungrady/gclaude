@@ -18,6 +18,7 @@ Sources (see refs/waveshare_p25_64x32.md):
   [B] Adafruit RGB Matrix Bonnet EAGLE board file (adafruit/Adafruit-RGB-Matrix-Bonnet-PCB).
   [R] Raspberry Pi 4 mechanical drawing (85 x 56, M2.5 holes 58 x 49, 3.5 from edges).
   [E] Estimate (generic part heights), not from a drawing.
+  [M] Measured by the owner on a real panel (2026-12-21, calipers).
 """
 from __future__ import annotations
 
@@ -30,13 +31,15 @@ A = (Align.MIN, Align.MIN, Align.MIN)
 AC = (Align.CENTER, Align.CENTER, Align.MIN)
 
 # --- Panel (Waveshare P2.5 64x32, standard) ---------------------------------
-PANEL_W = 160.0            # [W]
-PANEL_H = 80.0             # [W]
+PANEL_W = 160.0            # [W] (not measured)
+PANEL_H = 79.25            # [M] measured 2026-12-21 (Waveshare's drawing says 80)
+ROW_Y = (79.25 - 65.0) / 2 # [M] rows 65 apart center to center (inside 62, outside 68, 3 mm
+                           # holes), assumed centered: 7.125 from each edge. Direct edge readings
+                           # (6.25 to 6.75) don't close with the height; only the 65 is used.
+END_X = 17.0               # [M] end inserts from each end
+MID_TOP_X = 91.5           # [M] middle insert, top row, from the left (seen from back)
+MID_BOT_X = 67.0           # [M] middle insert, bottom row (not point symmetric with B by 1.5)
 PANEL_T = 14.5             # [W] LED face to back frame plane
-ROW_Y = 6.75               # [P] insert rows, from the bottom and top edges
-END_X = 16.5               # [P] end inserts, from each end (both rows)
-MID_TOP_X = 92.5           # [P] middle insert, top row, from the left (seen from back)
-MID_BOT_X = 67.5           # [P] middle insert, bottom row
 RIM = 13.0                 # [P] full-height rim band along top and bottom edges
 
 

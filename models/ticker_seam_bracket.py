@@ -24,7 +24,8 @@ the right one at x > 0. Y up from the panels' bottom edge, Z out of the back, 0 
 the insert tops. In the panel frame of ticker_common, a seam bracket sits at
 x = 320.
 
-Fasteners: 4 x M3 x 10 button or pan head into the inserts (straps are 5 mm).
+Fasteners: 4 x M3 x 8 button head into the inserts (5 mm straps + 3 mm of thread; keep the
+thread in the insert at least 1 mm short of its depth, which is 5 mm or more).
 """
 from __future__ import annotations
 
@@ -43,8 +44,8 @@ def build(
     strap_len: float = 50.0,    # strap length across the seam
     strap_lo: float = 1.0,      # strap edge nearest the panel edge, from that edge
     strap_hi: float = 13.0,     # strap inner edge, from the panel edge (the rim's inner edge)
-    fin_t: float = 2.4,         # fin thickness (about 5 extrusion widths)
-    fin_h: float = 12.0,        # fin top above the insert tops
+    fin_t: float = 2.25,        # fin thickness (5 extrusion widths)
+    fin_h: float = 12.0,        # fin top above the insert tops (shell rails 16 up: keep 4 clear; spec max 15)
     web_w: float = 6.0,         # web width over the seam (clear of the end pins [P])
     screw_d: float = 3.6,       # M3 clearance, loose across the bar for the row spacing
     slot: float = 1.5,          # slot travel each way along X
