@@ -74,8 +74,8 @@ backs taper in from the LED face, so with the panels flat and touching at their 
 seam holes may be up to ~35.6 apart; the parts are centered on 35.0 and their slots take
 32.0 to 38.0. Re-measure the seam with both panels face down on a flat table. Rows assumed centered (6.96 from each edge). The
 owner reads the middle holes as mirror images, which implies a back frame ~158 long;
-unresolved, and it doesn't affect the printed parts. F: at least 5 mm (the magnetic
-posts have 5 mm threads); screws leave 1 mm.
+unresolved, and it doesn't affect the printed parts. F: 7.67 mm screw-hole depth (owner, 2026-12-22); the parts' screws put 3 mm of thread
+in the insert (M3 x 6 through the Pi mount, M3 x 8 through the seam bracket).
 
 ## Measure on the real panels before printing
 
@@ -83,7 +83,7 @@ Letters match the diagram `measure-panel-back.png` (panel back, IN on the left).
 
 - A: end holes from each panel end (16.5). B, C: middle holes from the left end (92.5
   top, 67.5 bottom). D: rows from the top and bottom edges (6.75). E: row to row (66.5).
-- F: thread depth of the inserts (M3 x 8 needs ~5 mm).
+- F: thread depth of the inserts: 7.67 measured (keep screws 1 mm short of it).
 - G: a mated HUB75 plug with its ribbon folded, height above the insert tops (design 4).
 - H: the power plug with its wires bent over, height above the insert tops.
 - I: the round features near the panel ends: position, pin or hole, diameter, height.
