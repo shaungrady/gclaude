@@ -68,4 +68,5 @@ Before designing any joint between parts (screws, inserts, snaps, dovetails, pin
 - `profiles/`: flattened PrusaSlicer `.ini` configs
 - `refs/`: reference data (controller dimensions, LED ticker panel/Pi/Bonnet in `waveshare_p25_64x32.md`, joinery library in `refs/joinery/`)
 - `models/ticker_common.py`: shared panel, Pi and Bonnet data for `ticker_pi_seam_mount.py` (Pi on the panel 1-2 seam) and `ticker_seam_bracket.py` (seam 2-3); run it to render the assembled ticker back
+- `models/panochron_port_hatch.py`: the Panochron back pan's port hatch (USB-C, Ethernet, XT60), a draft until the jacks are measured; fastening is a separate option
 - `out/`: generated, gitignored
