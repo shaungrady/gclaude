@@ -10,11 +10,11 @@ test (pieces 1 and 2), so it replaces panochron_hatch_latch_test.py.
 3  USB-C jack rings, 3.6 thick (the hatch's panel), holes 21.8 (3S), 22.2 (3M), 22.6 (3L).
 (The Ethernet and XT60 cutouts are a rectangle and two holes each: a caliper on the
 jacks settles them, so jack_frame() is kept here but left off the plate.)
-5  Solder-leg gauge: 6 fingers 1.6 to 3.6 thick in 0.4 steps, labeled in tenths.
-6  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, three tapped
+4  Solder-leg gauge: 6 fingers 1.6 to 3.6 thick in 0.4 steps, labeled in tenths.
+5  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, three tapped
    M2.5 posts (pilots 2.3 / 2.5 / 2.7, left to right from the "screw up" post) and that post (2.9 through, 5.6 x 2.2
    counterbore under it), all at the mount's post height (Pi floor 11.11).
-7  Seam template: the seam bracket's four slots (35 across the seam, rows 64.86 apart,
+6  Seam template: the seam bracket's four slots (35 across the seam, rows 64.86 apart,
    +-1.5 slots) in a flat 1.6 H with a tick at each slot's center.
 
 Print orientation: as modeled, everything flat on the bed; piece 1 outer face down.
@@ -74,9 +74,9 @@ def usbc_rings(ids=(21.8, 22.2, 22.6), wall=3.5, t=3.6, pitch=None):
     for i, d in enumerate(ids):
         cx = i * pitch
         ring = Pos(cx, 0, 0) * (Cylinder(od / 2, t, align=AC) - Cylinder(d / 2, t, align=AC))
-        tab = Pos(cx, -od / 2 - 7 + 1, 0) * Box(16, 8, t, align=AC)
+        tab = Pos(cx, -od / 2 - 2.5, 0) * Box(16, 9, t, align=AC)   # overlaps the ring: one body
         ring += tab
-        ring += label("3" + "SML"[i], cx - 4.5, -od / 2 - 9.0, t, size=4.0)
+        ring += label("3" + "SML"[i], cx - 4.3, -od / 2 - 6.2, t, size=4.0)
         parts.append(ring)
     return parts
 
@@ -100,7 +100,7 @@ def leg_gauge(t0=1.6, t1=3.6, step=0.4, w=5.0, pitch=7.0, finger=14.0, root=(8.0
         th = t0 + i * step
         g += Pos(i * pitch + (pitch - w) / 2, root[0], 0) * Box(w, finger, th, align=A)
         g += label(f"{int(round(th * 10))}", i * pitch + 0.9, 2.0, root[1], size=4.0)
-    g += label("5", -lead + 1.5, 1.5, root[1], size=5.0)
+    g += label("4", -lead + 1.5, 1.5, root[1], size=5.0)
     return g
 
 
@@ -120,7 +120,7 @@ def mount_corner(plate_t=3.0, pi_floor=11.11, post_d=6.0, pilots=(2.3, 2.5, 2.7)
     c += Pos(ux, uy, 0) * Cylinder(post_d / 2, pi_floor, align=AC)
     c -= Pos(ux, uy, 0) * Cylinder(up_d / 2, pi_floor, align=AC)
     c -= Pos(ux, uy, 0) * Cylinder(cbore[0] / 2, cbore[1], align=AC)
-    c += label("6", 38.5, 2.0, plate_t, size=5.0)
+    c += label("5", 38.5, 2.0, plate_t, size=5.0)
     return c
 
 
@@ -135,7 +135,7 @@ def seam_template(t=1.6, strap=(1.0, 14.2), strap_len=50.0, web_w=8.0, screw_d=3
             x = s * T.END_X
             p -= Pos(x, y, 0) * extrude(SlotCenterToCenter(2 * slot, screw_d), t)
             p += Pos(x, y + screw_d / 2 + 1.2, t) * Box(0.6, 1.6, 0.6, align=AC)   # slot center tick
-    p += label("7", -2.2, H / 2 - 2.5, t, size=5.0)
+    p += label("6", -2.2, H / 2 - 2.5, t, size=5.0)
     p += label("|", -0.4, strap[0] + 1.0, t, size=4.0)                        # seam line
     return p
 
@@ -159,8 +159,12 @@ def build(gap: float = 6.0):
     x = 0.0
     for r in rings:
         items.append(_flat(r, x, y2))
-        x += r.bounding_box().size.X + gap
+        x = round(x + r.bounding_box().size.X + gap, 1)
     items.append(_flat(gauge, x, y2))
+    from build123d import Mesher
+    for it in items:
+        assert len(it.solids()) == 1, "a piece is more than one body"
+        Mesher().add_shape(it.solids()[0], linear_deflection=0.01, angular_deflection=0.1)  # meshes cleanly
     plate = Compound(children=items)
     bb = plate.bounding_box()
     DERIVED.clear()
