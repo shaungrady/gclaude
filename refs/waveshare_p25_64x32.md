@@ -95,7 +95,7 @@ Letters match the diagram `measure-panel-back.png` (panel back, IN on the left).
 - A: end holes from each panel end (16.5). B, C: middle holes from the left end (92.5
   top, 67.5 bottom). D: rows from the top and bottom edges (6.75). E: row to row (66.5).
 - F: thread depth of the inserts: 7.67 measured (keep screws 1 mm short of it).
-- G: a mated HUB75 plug with its ribbon folded, height above the insert tops (design 4).
+- G: a mated HUB75 plug with its ribbon folded, height above the insert tops (design 4). Measured Dec 24: 7.61 (6.75 over a 0.86 card across the insert tops); the ribbon leaves the plug's side below its flat top, so nothing folds over it. The Pi floor is now the solder legs + 7.61 + 1.0 (11.11 with legs at 2.5), and the LED face to the Bonnet's plug top 53.6.
 - H: the power plug with its wires bent over, height above the insert tops.
 - I: the round features near the panel ends: position, pin or hole, diameter, height.
 - K: the IN, PWR and OUT connector edges from the left end and the bottom edge, and which

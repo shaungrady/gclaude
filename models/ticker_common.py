@@ -59,11 +59,13 @@ def inserts() -> list[tuple[float, float]]:
 
 
 # Connectors on the PCB in the recess: (x center, y center, w, h) [P], and how far a
-# mated plug plus its cable bend stands above the insert tops [E]: MEASURE.
+# mated plug stands above the insert tops [M] (G). The ribbon leaves the plug's side,
+# below its flat top, so nothing folds over it.
 HUB_IN = (39.4, 38.7, 12.0, 34.0)
 HUB_OUT = (120.4, 38.7, 12.0, 34.0)
 POWER = (75.5, 39.6, 14.0, 22.0)
-PLUG_ABOVE = 4.0           # [E] ~2.5 computed (plug on a 9 mm shroud, PCB ~3 mm behind the LED face) + margin
+PLUG_ABOVE = 7.61          # [M] Dec 24: 6.75 over a 0.86 card laid across the insert tops (G)
+PLUG_CLEAR = 1.0          # Pi solder legs to the plug tops
 # Small round features near the ends of the back frame, maybe alignment pins [P].
 PINS = [(6.5, 24.5), (153.5, 55.5)]
 PIN_D, PIN_H = 2.8, 3.0   # [P] from the size drawing's side view: MEASURE

@@ -22,7 +22,7 @@ seam; the ribbon runs ~125 mm along the bar to panel 1's IN.
 
 Bonnet: the Bonnet uses Pi Zero hole spacing, so only the Pi's two GPIO-side holes
 line up with it. Nylon standoff studs can't cut a thread in PETG, so at those two holes
-the mount has a through hole with a counterbore underneath: an M2.5 x 12 pan head goes up
+the mount has a through hole with a counterbore underneath: an M2.5 x 14 pan head goes up
 through the mount and the Pi into the female end of an ~11 mm male-female standoff
 (fitted female end down); the Bonnet goes on the male ends with nuts. Fit those two
 screws and standoffs before the mount goes on the panels. The other two holes take
@@ -57,7 +57,7 @@ DERIVED: dict = {}
 
 def build(
     plate_t: float = 3.0,        # band thickness (also under the Pi: clears its solder legs)
-    pi_floor: float = 8.0,       # Pi PCB bottom above the insert tops (clears the ribbon plugs)
+    pi_floor: float = None,      # Pi PCB bottom above the insert tops; None: legs + plug + PLUG_CLEAR
     standoff_d: float = None,    # standoff OD (None: 6.0 tapped, 8 with inserts)
     standoff: str = "tap",       # "tap": M2.5 screws or standoff studs cut their own thread; "insert"
     pilot_d: float = 2.5,        # M2.5 tapped, axis vertical (refs/joinery/fasteners.md)
@@ -93,6 +93,8 @@ def build(
         standoff_d = 8.0 if "insert" in (standoff, gpio_side) else 6.0   # 6.0: inside the Pi's 6 mm hole keep-out pads
     if standoff == "insert":
         assert standoff_d >= 4.6 + 2 * 1.6 - 1e-6, "wall around the M2.5 insert (4.6 OD) < 1.6 mm (refs/joinery)"
+    if pi_floor is None:
+        pi_floor = round(T.PI_UNDER + T.PLUG_ABOVE + T.PLUG_CLEAR, 2)
     H = T.PANEL_H
     if pi_y0 is None:
         pi_y0 = (H - T.PI_W) / 2
