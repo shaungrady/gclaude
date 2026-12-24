@@ -68,5 +68,5 @@ Before designing any joint between parts (screws, inserts, snaps, dovetails, pin
 - `profiles/`: flattened PrusaSlicer `.ini` configs
 - `refs/`: reference data (controller dimensions, LED ticker panel/Pi/Bonnet in `waveshare_p25_64x32.md`, joinery library in `refs/joinery/`)
 - `models/ticker_common.py`: shared panel, Pi and Bonnet data for `ticker_pi_seam_mount.py` (Pi on the panel 1-2 seam) and `ticker_seam_bracket.py` (seam 2-3); run it to render the assembled ticker back
-- `models/panochron_port_hatch.py`: the Panochron back pan's port hatch (USB-C, Ethernet, XT60) as a slide-lock battery door, a draft until the jacks are measured; `python` it for the slide fit check. `models/panochron_hatch_latch_test.py`: its tab end and one hook pair with a trial frame
+- `models/panochron_port_hatch.py`: the Panochron back pan's port hatch (USB-C, Ethernet, XT60) as a slide-lock battery door, a draft until the jacks are measured; `python` it for the slide fit check. `models/panochron_hatch_latch_test.py`: its tab end and one hook pair with a trial frame. `models/panochron_test_plate.py`: the all-in-one test plate (latch, USB-C rings, solder-leg gauge, Pi mount corner, seam template); it replaces the latch test
 - `out/`: generated, gitignored
