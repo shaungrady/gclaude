@@ -74,8 +74,19 @@ backs taper in from the LED face, so with the panels flat and touching at their 
 seam holes may be up to ~35.6 apart; the parts are centered on 35.0 and their slots take
 32.0 to 38.0. Re-measure the seam with both panels face down on a flat table. Rows assumed centered (6.96 from each edge). The
 owner reads the middle holes as mirror images, which implies a back frame ~158 long;
-unresolved, and it doesn't affect the printed parts. F: 7.67 mm screw-hole depth (owner, 2026-12-22); the parts' screws put 3 mm of thread
-in the insert (M3 x 6 through the Pi mount, M3 x 8 through the seam bracket).
+unresolved, and it doesn't affect the printed parts. F: 7.67 mm screw-hole depth (owner, 2026-12-22); the parts' screws put ~5 mm of thread
+in the insert: M3 x 8 through the Pi mount, M3 x 10 through the seam bracket, flanged button
+heads (ISO 7380-2) or 7 mm washers, since a plain button head on a slot crushes PETG.
+
+## Second team review (Dec 24), printed parts
+
+Applied: flanged heads or 7 mm washers (fins moved out to clear 6.9 mm flanges); M2.5
+counterbores 5.6 x 2.2; the mount's bottom fin open from the USB-C port toward the seam
+(x -39 to -14) for a side-exit plug; M3 x 8 / x 10; pockets 1 mm deep under the seam
+bracket's web over the end bosses; fins 3 mm under the rail shelves (now 15 above the
+inserts). Notes: zip-tie locks on the fins' inner faces, never on top; Kapton on the Pi's
+solder side or shorter ribbons where the ribbon passes under it (estimates leave 0.3 to
+1.5 mm); re-tighten the M2.5 screws after the first long full-white run; never PLA.
 
 ## Measure on the real panels before printing
 

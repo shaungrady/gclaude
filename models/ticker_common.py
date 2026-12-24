@@ -45,6 +45,9 @@ END_X = 17.5               # seam holes 35.0 apart, centered in the possible ran
 MID_TOP_X = 90.22 + 1.27   # [M] middle insert, top row, from the left end (seen from back): 91.49
 MID_BOT_X = 65.42 + 1.27   # [M] middle insert, bottom row: 66.69 (owner: mirrored; frame ~158 long)
 PANEL_T = 14.5             # [W] LED face to back frame plane
+M3_HEAD_D = 6.9           # ISO 7380-2 M3 flanged button head (a plain button head on a slot
+                           # bears on only ~6 mm2 of PETG and crushes it); a 7 mm washer is the same
+SHELF_ABOVE = 15.0        # the shell's rail shelves above the insert tops (M3 x 15 standoffs, Dec 24)
 RIM = 13.0                 # [P] full-height rim band along top and bottom edges
 
 

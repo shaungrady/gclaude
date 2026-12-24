@@ -24,8 +24,9 @@ the right one at x > 0. Y up from the panels' bottom edge, Z out of the back, 0 
 the insert tops. In the panel frame of ticker_common, a seam bracket sits at
 x = 320.
 
-Fasteners: 4 x M3 x 8 button head into the inserts (5 mm straps + 3 mm of thread; keep the
-thread in the insert at least 1 mm short of its depth, which is 5 mm or more).
+Fasteners: 4 x M3 x 10 flanged button head (ISO 7380-2) into the inserts, or plain button
+heads on 7 mm washers: ~5 mm of thread in the 7.67 mm inserts; snug, about 0.2 N m. Zip-tie
+locks go on the fins' inner faces, never on top (the rail shelves are 3 mm above).
 """
 from __future__ import annotations
 
@@ -43,9 +44,9 @@ def build(
     strap_t: float = 5.0,       # strap and web thickness
     strap_len: float = 50.0,    # strap length across the seam
     strap_lo: float = 1.0,      # strap edge nearest the panel edge, from that edge
-    strap_hi: float = 13.0,     # strap inner edge, from the panel edge (the rim's inner edge)
+    strap_hi: float = 14.2,     # strap inner edge, from the panel edge (fin clear of flanged heads)
     fin_t: float = 2.25,        # fin thickness (5 extrusion widths)
-    fin_h: float = 12.0,        # fin top above the insert tops (shell rails 16 up: keep 4 clear; spec max 15)
+    fin_h: float = 12.0,        # fin top above the insert tops (rail shelves 15 up: 3 clear)
     web_w: float = 6.0,         # web width over the seam (clear of the end pins [P])
     screw_d: float = 3.6,       # M3 clearance, loose across the bar for the row spacing
     slot: float = 1.5,          # slot travel each way along X
@@ -59,6 +60,8 @@ def build(
     ribbon_y: tuple = (25.0, 53.0),  # tunnel span; 45-degree ramps up to the top at each end
                                      # (open over 5.5 mm), roof between; the ribbon (20.3 wide) crosses at y ~29..49
     ribbon_web_w: float = 10.0, # web width along the tunnel (clear of the end pins at y ~24.5, 55.5)
+    boss_pocket: float = 1.0,   # pocket in the web's underside over the frames' mid-height end bosses
+    boss_y: tuple = (34.5, 46.5),   # (9 mm bosses at y ~40.5 [P]), so a proud boss can't rock it
 ):
     A = (Align.MIN, Align.MIN, Align.MIN)
     half = strap_len / 2
@@ -98,6 +101,13 @@ def build(
         prof = Plane.YZ * Polygon(*pts, align=None)
         part -= Pos(-2.0, 0, 0) * extrude(prof, amount=4.0)
 
+    # Pockets under the web over the end bosses (x beyond the tie tunnel's walls).
+    if boss_pocket > 0:
+        for sx in (-1, 1):
+            x0 = 3.0 if sx > 0 else -ribbon_web_w / 2 - 0.1
+            w = ribbon_web_w / 2 - 3.0 + 0.1
+            part -= Pos(x0, boss_y[0], 0) * Box(w, boss_y[1] - boss_y[0], boss_pocket, align=A)
+
     # Clearances worth knowing: the web to the end pins, screw heads (5.7 mm) to the fins.
     pin_gap = min(abs(px - T.PANEL_W if px > T.PANEL_W / 2 else px) for px, _ in T.PINS) - web_w / 2
     if ribbon_tie:   # the wide part of the web must stay clear of the pins in Y
@@ -107,7 +117,7 @@ def build(
     DERIVED.clear()
     DERIVED.update(
         web_to_pin_center=round(pin_gap, 2),
-        head_to_fin=round((strap_hi - fin_t) - (T.ROW_Y + 5.7 / 2), 2),
+        head_to_fin=round((strap_hi - fin_t) - (T.ROW_Y + T.M3_HEAD_D / 2), 2),
         holes_across_seam=2 * T.END_X,
     )
     assert pin_gap > 2.0, "web runs into the end pins"

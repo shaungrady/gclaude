@@ -22,7 +22,7 @@ seam; the ribbon runs ~125 mm along the bar to panel 1's IN.
 
 Bonnet: the Bonnet uses Pi Zero hole spacing, so only the Pi's two GPIO-side holes
 line up with it. Nylon standoff studs can't cut a thread in PETG, so at those two holes
-the mount has a through hole with a counterbore underneath: an M2.5 x 12 screw goes up
+the mount has a through hole with a counterbore underneath: an M2.5 x 12 pan head goes up
 through the mount and the Pi into the female end of an ~11 mm male-female standoff
 (fitted female end down); the Bonnet goes on the male ends with nuts. Fit those two
 screws and standoffs before the mount goes on the panels. The other two holes take
@@ -36,8 +36,11 @@ Model frame: the seam is at x = 0, panel 1 at x < 0, panel 2 at x > 0 (seen from
 back); Y up from the panels' bottom edge; Z out of the back, 0 at the insert tops. In
 the panel frame of ticker_common it sits at x = 160.
 
-Fasteners: 4 x M3 x 6 button head into the inserts (3 mm plate + 3 mm of thread; keep the
-thread in the insert at least 1 mm short of its depth, which is 5 mm or more).
+Fasteners: 4 x M3 x 8 flanged button head (ISO 7380-2) into the inserts, or plain button
+heads on 7 mm washers: ~5 mm of thread in the 7.67 mm inserts; snug, about 0.2 N m. Zip ties:
+put the locks on the fins' inner faces, never on top (the rail shelves are 3 mm above). Kapton
+on the Pi's solder side helps where the ribbon passes under it. Re-tighten the M2.5 screws
+after the first long full-white run.
 """
 from __future__ import annotations
 
@@ -62,21 +65,22 @@ def build(
     pi_x0: float = -42.5,        # Pi's SD end (x); default centers the Pi on the seam
     pi_y0: float = None,         # Pi's USB-C edge (y); None centers it on the panels
     band_in: float = 4.0,        # band reaches this far past the Pi's hole rows toward the middle
-    band_lo: float = 0.75,       # band starts this far inside the panel edge
+    band_lo: float = 0.25,       # band starts this far inside the panel edge (fin outboard of the flanged heads)
     end_margin: float = 5.0,     # band reaches past the outermost hole or standoff
     fin_t: float = 2.25,         # outer-edge fin (5 extrusion widths)
     fin_h: float = 12.0,         # fin top above the insert tops (the shell's rails sit 16 up: keep 4 clear)
     tie_web: tuple = (-53.0, -47.0),  # web tying the bands, beyond the Pi's SD end and panel 1's OUT plug
-    usbc_gap: float = 16.0,      # gap in the bottom fin under the Pi's USB-C port
+    usbc_gap: float = 16.0,      # gap in the bottom fin under the Pi's USB-C port...
+    usbc_open_to: float = -14.0, # ...running on toward the seam to here, for a side-exit plug and its cable
     screw_d: float = 3.6,        # M3 clearance, loose across the bar for the row spacing
     slot: float = 1.5,           # slot travel each way along the bar
     edge_r: float = 1.0,
     bottom_chamfer: float = 0.4,
     gpio_side: str = "screw_up", # GPIO-side Pi holes: "screw_up" (through + counterbore below) or as `standoff`
     up_hole_d: float = 2.9,      # M2.5 clearance through the column
-    cbore_d: float = 5.2,        # counterbore for an M2.5 pan head (4.5 head + clearance)
-    cbore_h: float = 2.0,
-    tie_xs_lo: tuple = (-11.0, 10.0, 19.5),        # zip-tie windows in the bottom fin (x); off the seam
+    cbore_d: float = 5.6,        # counterbore for an M2.5 pan head (ISO 7045: 5.0 x 1.75)
+    cbore_h: float = 2.2,
+    tie_xs_lo: tuple = (-9.0, 10.0, 19.5),         # zip-tie windows in the bottom fin (x); off the seam
     tie_xs_hi: tuple = (),       # top fin: none (the shell's top rail runs over it; shell spec Dec 21)
     tie_groove: float = 1.0,     # groove in the fin's outer face over each window, so a tie sits flush
                                  # with the panel edge (the shell wall is right there)
@@ -119,7 +123,7 @@ def build(
         b = Pos(x_lo, y0, 0) * Box(x_hi - x_lo, y1 - y0, plate_t, align=A)
         fy = y0 if outer == "lo" else y1 - fin_t
         if outer == "lo":   # fin with a gap for the USB-C plug
-            for a, c in ((x_lo, usbc_x - usbc_gap / 2), (usbc_x + usbc_gap / 2, x_hi)):
+            for a, c in ((x_lo, usbc_x - usbc_gap / 2), (max(usbc_x + usbc_gap / 2, usbc_open_to), x_hi)):
                 if c - a > 2:
                     b += Pos(a, fy, 0) * Box(c - a, fin_t, fin_h, align=A)
         else:
@@ -151,7 +155,7 @@ def build(
     # over the top so the tie sits flush with the panel edge.
     for xs, fy, outer_y in ((tie_xs_lo, band_lo, band_lo), (tie_xs_hi, H - band_lo - fin_t, H - band_lo)):
         for tx in xs:
-            if fy < H / 2 and abs(tx - usbc_x) < usbc_gap / 2 + tie_w:
+            if fy < H / 2 and usbc_x - usbc_gap / 2 - tie_w < tx < max(usbc_x + usbc_gap / 2, usbc_open_to) + tie_w:
                 continue
             assert x_lo + 1.5 < tx - tie_w / 2 and tx + tie_w / 2 < x_hi - 1.5, f"tie window at x={tx} is off the part"
             part -= Pos(tx - tie_w / 2, fy - 0.1, plate_t + 1.5) * Box(tie_w, fin_t + 0.2, tie_h, align=A)
@@ -161,8 +165,8 @@ def build(
                 part -= Pos(tx - gw / 2, gy, plate_t + 1.5) * Box(gw, tie_groove, fin_h, align=A)
                 part -= Pos(tx - gw / 2, fy - 0.1, fin_h - tie_groove) * Box(gw, fin_t + 0.2, tie_groove + 0.1, align=A)
 
-    head = 5.7 / 2
-    assert fin_h <= 12.0 + 1e-6, "fins must stay 4 mm under the shell's rails (16 above the inserts)"
+    head = T.M3_HEAD_D / 2
+    assert fin_h <= T.SHELF_ABOVE - 3.0 + 1e-6, "fins must stay 3 mm under the shell's rail shelves"
     DERIVED.clear()
     DERIVED.update(
         pi_x0=pi_x0, pi_y0=round(pi_y0, 2), pi_floor=pi_floor, standoff_d=standoff_d,
