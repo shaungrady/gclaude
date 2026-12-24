@@ -27,6 +27,14 @@ overhangs; the tie windows bridge 4 mm.
 `python models/panochron_port_hatch.py` also runs fit_check(): the hatch and its jack
 bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
 pan's opening, at every millimeter of the slide.
+
+Jacks moved right of the shell spec's first places (Dec 24) so the USB-C barrel clears
+the Pi's USB jacks during the slide: USB-C 226.5, Ethernet 267.25, XT60 308 (40.75
+apart). Readings still needed: for each jack, the front flange, the body or barrel
+behind the panel (size and how far it reaches inward), the screw or nut sizes and
+spacing, and the thickest panel it takes; the cable lengths; the XT60's part number;
+and how tall panel 2's power plug stands above the insert tops with its wires bent
+away (the USB-C barrel sits over it).
 """
 from __future__ import annotations
 
@@ -64,12 +72,12 @@ def build(
     pan_t: float = 1.6,
     rib_w: float = 2.4,
     rib_h: float = 6.0,
-    cross_rib_X: tuple = (240.0, 286.0),
+    cross_rib_X: tuple = (243.5, 288.6),  # between the jacks' nuts and washers
     jack_Y: float = -10.0,
     # Jacks, case X. ESTIMATES until measured on the parts.
-    usbc_X: float = 222.0, usbc_hole_d: float = 22.2, usbc_nut_d: float = 29.5,
-    eth_X: float = 264.0, eth_cut: tuple = (22.0, 18.0), eth_pitch: float = 32.0, eth_hole_d: float = 3.4,
-    xt60_X: float = 306.0, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 3.4,
+    usbc_X: float = 226.5, usbc_hole_d: float = 22.2, usbc_nut_d: float = 29.5,
+    eth_X: float = 267.25, eth_cut: tuple = (22.0, 18.0), eth_pitch: float = 32.0, eth_hole_d: float = 3.4,
+    xt60_X: float = 308.0, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 3.4,
     washer_d: float = 7.0,
     tool_clear: float = 1.0,          # extra rib notch radius round a nut or washer
     vents_X: tuple = tuple(216.0 + 16 * i for i in range(7)),
@@ -148,6 +156,7 @@ def build(
     vent_to_cross_rib = min(abs(vX - cX) - vent[0] / 2 - rib_w / 2 for vX in vents_X for cX in cross_rib_X)
     assert vent_to_cross_rib > 0.5, "a cross rib runs over a vent slot"
     feats = [(usbc_X, usbc_nut_d / 2)] + keep[1:]
+    rib_to_nut = min(abs(cX - kX) - r - rib_w / 2 for cX in cross_rib_X for kX, r in feats)
     DERIVED.clear()
     DERIVED.update(
         draft="jack sizes and screw spacing are estimates",
@@ -157,6 +166,7 @@ def build(
         washer_to_body_end_min=round(min(min(kX - r - bX0, bX1 - kX - r) for kX, r in feats[1:]), 2),
         usbc_nut_to_edge_rib_y=round(inner - (abs(jack_Y) + usbc_nut_d / 2), 2),
         vent_to_cross_rib=round(vent_to_cross_rib, 2),
+        cross_rib_to_nut_or_washer=round(rib_to_nut, 2),
         vent_to_edge_rib=round(inner - (vent_Y0 + vent[1]), 2),
         hook_gap_vs_pan=round(hook_gap - pan_t, 2),
     )
@@ -189,7 +199,7 @@ def ghosts():
     }
 
 
-def jack_bodies(dX=0.0, usbc_X=222.0, eth_X=264.0, xt60_X=306.0, Y=-10.0,
+def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=267.25, xt60_X=308.0, Y=-10.0,
                 usbc_nut=(29.5, 3.0), usbc_body=(22.0, 15.0), eth_body=(22.0, 18.0, 25.0),
                 xt60_body=(16.0, 10.0, 20.0)):
     """Behind the plate (inside the case), estimates: nut and barrel, Ethernet body, XT60 with cups."""
