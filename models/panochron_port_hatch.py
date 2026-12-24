@@ -1,26 +1,32 @@
 """Port hatch for the Panochron's back pan (DRAFT: jack sizes not measured yet).
 
 A black PETG plate that carries the three jacks (USB-C for the Pi, Ethernet, XT60 for
-the LED power) and closes a 128 x 56 opening in the back pan, so the cables are
-plugged in last and the pan comes off without unplugging. Spec: the shell thread's
-ticker-enclosure/directions/merged/deeper-back/changes.md ("After the team review"),
-drawings 6 and 7 beside it.
+the LED power) and closes an opening in the back pan, so the cables are plugged in
+last and the pan comes off without unplugging. Spec: the shell thread's
+ticker-enclosure/directions/merged/deeper-back/changes.md, "Slide-lock battery door"
+(Dec 24), and 8-hatch-latch.png.
 
-Section: a 2.0 mm lip with one flat outer face lies 4 mm over the pan's outside face
-all round; the body fills the opening (0.5 clear a side) through the pan's 1.6 mm, so
-each jack takes a 3.6 mm panel; a 2.4 x 6 rib runs round the body's inside edge, with
-two cross ribs between the jacks. Ribs are notched where a jack's nut or washer needs
-room. Zip-tie windows through the cross ribs. A pull tab on the bottom edge.
+Section: a 2.0 mm lip with one flat outer face lies over the pan's outside face; the
+body fills the opening through the pan's 1.6 mm, so each jack takes a 3.6 mm panel; a
+2.4 x 6 rib runs round the body's inside edge, with two cross ribs between the jacks,
+notched where a nut or washer needs room. Zip-tie windows through the cross ribs.
 
-Fastening is separate (`fastening`) and still open: "screws" is the spec's two M3 x 6
-flanged button heads through 12 mm end tabs into the pan's clinch nuts (one hole
-slotted); "none" is the plate alone. A latch would be another mode.
+Fastening (`fastening`): "slide" is a battery door. Six fixed hooks on the long edges
+drop in through notches in the opening 11 mm left of the closed place, then the hatch
+slides right and the hooks run under the pan; they carry the cable pulls. A spring tab
+cut from the lip by a U-slit drops its tooth into the opening's left end and only
+stops it sliding back; lift the tab's end (a fingernail scoop) to open. "none" is
+the plate alone.
 
-Frame: x = 264 - X (the case's X along the bar seen from the back, 264 = the
-opening's center), y = Y (up from the window center), z = 65.3 - Z (into the case
-from the hatch face). So the "bottom" render shows the hatch as seen from behind the
-case. Print orientation: as modeled, outer face down on the textured sheet (z = 0),
-ribs up. No supports; the tie windows bridge 4 mm.
+Frame: x = 263.5 - X (the case's X along the bar seen from the back), y = Y (up from
+the window center), z = 65.3 - Z (into the case from the hatch face). The "bottom"
+render shows the hatch as seen from behind the case. Print orientation: as modeled,
+outer face down on the textured sheet (z = 0), ribs up. The hooks are 2 mm flat
+overhangs; the tie windows bridge 4 mm.
+
+`python models/panochron_port_hatch.py` also runs fit_check(): the hatch and its jack
+bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
+pan's opening, at every millimeter of the slide.
 """
 from __future__ import annotations
 
@@ -28,113 +34,208 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build123d import Align, Box, Cylinder, Pos, RectangleRounded, SlotCenterToCenter, extrude  # noqa: E402
+from build123d import (Align, Box, Cylinder, Plane, Polygon, Pos, RectangleRounded, Rot,  # noqa: E402
+                       extrude)
 
-A = (Align.MIN, Align.MIN, Align.MIN)
 AC = (Align.CENTER, Align.CENTER, Align.MIN)
-X0 = 264.0          # case X of the opening's center
+X0 = 263.5          # case X of the outline's center
+FACE_Z = 65.3       # case Z of the hatch's outer face
 DERIVED: dict = {}
 
 
+def _box(X0_, X1, Y0, Y1, z0, z1):
+    """A box from case X/Y limits and local z limits."""
+    x0, x1 = sorted((X0 - X0_, X0 - X1))
+    return Pos((x0 + x1) / 2, (Y0 + Y1) / 2, z0) * Box(x1 - x0, Y1 - Y0, z1 - z0, align=AC)
+
+
+def _xz_prism(pts, y0, y1):
+    """A prism from (x, z) points, spanning y0..y1."""
+    sk = Plane.XZ * Polygon(*pts, align=None)
+    return Pos(0, y1, 0) * extrude(sk, amount=y1 - y0)
+
+
 def build(
-    opening: tuple = (128.0, 56.0),   # pan opening (case X 200..328, Y +-28)
-    opening_r: float = 3.0,
-    body_clear: float = 0.5,          # body to opening, each side (coat and cut tolerance)
-    lip_t: float = 2.0,
-    lip_over: float = 4.0,            # lip over the pan's outside face
-    pan_t: float = 1.6,               # body depth = the pan's thickness
+    outline: tuple = (193.0, 334.0, 30.0),   # case X0, X1, half height (141 x 60)
     outline_r: float = 4.0,
+    body: tuple = (208.5, 329.0, 25.5),      # closed: case X0, X1, half height
+    body_r: float = 1.5,
+    lip_t: float = 2.0,
+    pan_t: float = 1.6,
     rib_w: float = 2.4,
-    rib_h: float = 6.0,               # above the body's inside face
-    cross_rib_X: tuple = (243.0, 288.0),   # case X (spec said ~245 and ~287; moved off a vent slot)
+    rib_h: float = 6.0,
+    cross_rib_X: tuple = (240.0, 286.0),
     jack_Y: float = -10.0,
     # Jacks, case X. ESTIMATES until measured on the parts.
-    usbc_X: float = 224.0, usbc_hole_d: float = 22.2, usbc_nut_d: float = 29.5,
-    eth_X: float = 266.0, eth_cut: tuple = (22.0, 18.0), eth_pitch: float = 32.0, eth_hole_d: float = 3.4,
-    xt60_X: float = 308.0, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 3.4,
-    washer_d: float = 7.0,            # M3 flat washer / nylock behind the plate
-    tool_clear: float = 1.0,          # extra rib notch radius around a nut or washer
+    usbc_X: float = 222.0, usbc_hole_d: float = 22.2, usbc_nut_d: float = 29.5,
+    eth_X: float = 264.0, eth_cut: tuple = (22.0, 18.0), eth_pitch: float = 32.0, eth_hole_d: float = 3.4,
+    xt60_X: float = 306.0, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 3.4,
+    washer_d: float = 7.0,
+    tool_clear: float = 1.0,          # extra rib notch radius round a nut or washer
     vents_X: tuple = tuple(216.0 + 16 * i for i in range(7)),
-    vent: tuple = (5.0, 18.0), vent_Y0: float = 7.0,
-    tie_w: float = 4.0, tie_h: float = 2.6, tie_ys: tuple = (-16.0, 2.0),
-    tab: tuple = (14.0, 5.0),         # pull tab on the bottom edge (w, out)
-    fastening: str = "screws",        # "screws" (spec, pending) or "none"
-    screw_X: tuple = (193.0, 335.0), screw_d: float = 3.4, screw_slot: float = 0.8,  # slot 3.4 x 4.2 at the 2nd
-    tab_len: float = 12.0,            # lip at the ends with screws
+    vent: tuple = (5.0, 16.0), vent_Y0: float = 7.0,
+    tie_w: float = 4.0, tie_h: float = 2.6, tie_ys: tuple = (-17.0, 2.0),
+    fastening: str = "slide",         # "slide" (battery door) or "none"
+    hook_X: tuple = (220.0, 268.0, 316.0), hook_w: float = 10.0, hook_out: float = 2.0,
+    hook_t: float = 2.0,
+    hook_gap: float = 1.9,            # lip to hook: the pan (1.6) plus powder coat and play
+    hook_lead: float = 0.6,           # 45-degree lead-in under each hook's leading (right) end
+    tab: tuple = (195.0, 212.0, 8.0, 20.0),  # case X free end, X root, Y0, Y1
+    slit: float = 0.8,
+    tooth: tuple = (197.2, 199.6), tooth_h: float = 2.0, tooth_flat: float = 1.2,
+    scoop: float = 1.0,               # 45-degree undercut on the tab's free end, pan side
+    jacks: bool = True,               # False: no jack cutouts (the latch test print)
 ):
-    ox, oy = opening
-    bx, by = ox - 2 * body_clear, oy - 2 * body_clear
-    ends = tab_len if fastening == "screws" else lip_over
-    lx, ly = ox + 2 * ends, oy + 2 * lip_over
+    oX0, oX1, oh = outline
+    bX0, bX1, bh = body
     x = lambda X: X0 - X  # noqa: E731
-
-    part = extrude(RectangleRounded(lx, ly, outline_r), lip_t)
-    part += Pos(0, -ly / 2 + outline_r, 0) * Pos(0, -tab[1] / 2 - outline_r / 2, 0) * extrude(
-        RectangleRounded(tab[0], tab[1] + outline_r, 2.0), lip_t)
-    part += Pos(0, 0, lip_t) * extrude(RectangleRounded(bx, by, max(opening_r - body_clear, 0.5)), pan_t)
     top = lip_t + pan_t
 
-    # Ribs: round the body's inside edge, and across between the jacks.
-    ribs = Pos(0, 0, top) * (extrude(RectangleRounded(bx, by, max(opening_r - body_clear, 0.5)), rib_h)
-                             - extrude(RectangleRounded(bx - 2 * rib_w, by - 2 * rib_w, 0.5), rib_h))
+    part = Pos(x((oX0 + oX1) / 2), 0, 0) * extrude(RectangleRounded(oX1 - oX0, 2 * oh, outline_r), lip_t)
+    body_sk = RectangleRounded(bX1 - bX0, 2 * bh, body_r)
+    part += Pos(x((bX0 + bX1) / 2), 0, lip_t) * extrude(body_sk, pan_t)
+
+    ribs = Pos(x((bX0 + bX1) / 2), 0, top) * (
+        extrude(body_sk, rib_h) - extrude(RectangleRounded(bX1 - bX0 - 2 * rib_w, 2 * (bh - rib_w), 0.5), rib_h))
     for cX in cross_rib_X:
-        ribs += Pos(x(cX), 0, top) * Box(rib_w, by - rib_w, rib_h, align=AC)
-    # Room for nuts and washers.
-    keep = [(x(usbc_X), jack_Y, usbc_nut_d / 2)]
-    keep += [(x(eth_X) + s * eth_pitch / 2, jack_Y, washer_d / 2) for s in (-1, 1)]
-    keep += [(x(xt60_X) + s * xt60_pitch / 2, jack_Y, washer_d / 2) for s in (-1, 1)]
-    for kx, ky, r in keep:
-        ribs -= Pos(kx, ky, top) * Cylinder(r + tool_clear, rib_h, align=AC)
+        ribs += Pos(x(cX), 0, top) * Box(rib_w, 2 * bh - rib_w, rib_h, align=AC)
+    keep = [(usbc_X, usbc_nut_d / 2)]
+    keep += [(eth_X + s * eth_pitch / 2, washer_d / 2) for s in (-1, 1)]
+    keep += [(xt60_X + s * xt60_pitch / 2, washer_d / 2) for s in (-1, 1)]
+    for kX, r in (keep if jacks else []):
+        ribs -= Pos(x(kX), jack_Y, top) * Cylinder(r + tool_clear, rib_h, align=AC)
     for cX in cross_rib_X:
         for ty in tie_ys:
             ribs -= Pos(x(cX), ty, top + 1.0) * Box(rib_w + 0.2, tie_w, tie_h, align=AC)
     part += ribs
 
-    # Jack cutouts, through the plate.
     H = top + rib_h + 1
-    part -= Pos(x(usbc_X), jack_Y, 0) * Cylinder(usbc_hole_d / 2, H, align=AC)
-    part -= Pos(x(eth_X), jack_Y, 0) * Box(*eth_cut, H, align=AC)
-    part -= Pos(x(xt60_X), jack_Y, 0) * Box(*xt60_cut, H, align=AC)
-    for X, p, d in ((eth_X, eth_pitch, eth_hole_d), (xt60_X, xt60_pitch, xt60_hole_d)):
-        for s in (-1, 1):
-            part -= Pos(x(X) + s * p / 2, jack_Y, 0) * Cylinder(d / 2, H, align=AC)
+    if jacks:
+        part -= Pos(x(usbc_X), jack_Y, 0) * Cylinder(usbc_hole_d / 2, H, align=AC)
+        part -= Pos(x(eth_X), jack_Y, 0) * Box(*eth_cut, H, align=AC)
+        part -= Pos(x(xt60_X), jack_Y, 0) * Box(*xt60_cut, H, align=AC)
+        for X, p, d in ((eth_X, eth_pitch, eth_hole_d), (xt60_X, xt60_pitch, xt60_hole_d)):
+            for s in (-1, 1):
+                part -= Pos(x(X + s * p / 2), jack_Y, 0) * Cylinder(d / 2, H, align=AC)
     for vX in vents_X:
         part -= Pos(x(vX), vent_Y0 + vent[1] / 2, 0) * Box(*vent, H, align=AC)
 
-    # Fastening (open: see the docstring).
-    if fastening == "screws":
-        for i, sX in enumerate(screw_X):
-            if i == 1 and screw_slot > 0:
-                part -= Pos(x(sX), 0, 0) * extrude(SlotCenterToCenter(screw_slot, screw_d), lip_t)
-            else:
-                part -= Pos(x(sX), 0, 0) * Cylinder(screw_d / 2, lip_t, align=AC)
+    if fastening == "slide":
+        z0 = lip_t + hook_gap
+        for hX in hook_X:
+            for s in (-1, 1):
+                y0, y1 = sorted((s * bh, s * (bh + hook_out)))
+                hook = _box(hX - hook_w / 2, hX + hook_w / 2, y0, y1, z0, z0 + hook_t)
+                xl = x(hX + hook_w / 2)    # leading (right) end
+                hook -= _xz_prism([(xl, z0), (xl + hook_lead, z0), (xl, z0 + hook_lead)], y0 - 0.1, y1 + 0.1)
+                part += hook
+        tX0, tX1, tY0, tY1 = tab
+        # U-slit, open at the outline: the tab's free end meets the lip's edge.
+        part -= _box(oX0 - 1, tX1, tY0 - slit, tY0, 0, lip_t)
+        part -= _box(oX0 - 1, tX1, tY1, tY1 + slit, 0, lip_t)
+        part -= _box(oX0 - 1, tX0, tY0 - slit, tY1 + slit, 0, lip_t)
+        # Fingernail scoop: undercut the free end on the pan side.
+        xe = x(tX0)
+        part -= _xz_prism([(xe, lip_t), (xe - scoop, lip_t), (xe, lip_t - scoop)], tY0 - 0.1, tY1 + 0.1)
+        # Tooth: square face toward the opening's left edge, ramp on the right.
+        a, b = x(tooth[0]), x(tooth[1])
+        part += _xz_prism([(a, lip_t), (a, lip_t + tooth_h), (a - tooth_flat, lip_t + tooth_h), (b, lip_t)],
+                          tY0, tY1)
     elif fastening != "none":
         raise ValueError(f"unknown fastening {fastening!r}")
 
-    # Checks and the clearances worth knowing.
-    inner_x, inner_y = bx / 2 - rib_w, by / 2 - rib_w
-    xs_feat = [x(usbc_X) - usbc_nut_d / 2, x(usbc_X) + usbc_nut_d / 2]
-    for X, p in ((eth_X, eth_pitch), (xt60_X, xt60_pitch)):
-        xs_feat += [x(X) - p / 2 - washer_d / 2, x(X) + p / 2 + washer_d / 2]
-    edge_rib_gap = min(inner_x - abs(v) for v in xs_feat)
-    usbc_nut_to_edge_rib_y = inner_y - (abs(jack_Y) + usbc_nut_d / 2)
-    vent_to_cross_rib = min(abs(x(vX) - x(cX)) - vent[0] / 2 - rib_w / 2 for vX in vents_X for cX in cross_rib_X)
+    inner = bh - rib_w
+    vent_to_cross_rib = min(abs(vX - cX) - vent[0] / 2 - rib_w / 2 for vX in vents_X for cX in cross_rib_X)
     assert vent_to_cross_rib > 0.5, "a cross rib runs over a vent slot"
-    assert vent_Y0 + vent[1] < inner_y, "vents run into the edge rib"
+    feats = [(usbc_X, usbc_nut_d / 2)] + keep[1:]
     DERIVED.clear()
     DERIVED.update(
         draft="jack sizes and screw spacing are estimates",
-        outline=[round(lx, 1), round(ly + tab[1], 1)],
+        outline=[oX1 - oX0, 2 * oh],
         panel_at_jacks=top,
-        nut_or_washer_to_edge_rib_min=round(edge_rib_gap, 2),
-        usbc_nut_to_edge_rib_y=round(usbc_nut_to_edge_rib_y, 2),
+        usbc_nut_past_body_edge=round(bX0 - (usbc_X - usbc_nut_d / 2), 2),
+        washer_to_body_end_min=round(min(min(kX - r - bX0, bX1 - kX - r) for kX, r in feats[1:]), 2),
+        usbc_nut_to_edge_rib_y=round(inner - (abs(jack_Y) + usbc_nut_d / 2), 2),
         vent_to_cross_rib=round(vent_to_cross_rib, 2),
-        hatch_inside_face_Z=round(65.3 - top, 2),
-        rib_tops_Z=round(65.3 - top - rib_h, 2),
+        vent_to_edge_rib=round(inner - (vent_Y0 + vent[1]), 2),
+        hook_gap_vs_pan=round(hook_gap - pan_t, 2),
     )
     return part
+
+
+# --- Fit check in the case (case frame X, Y, Z; ghosts are estimates) -------------
+PI_END_X = 202.5            # Pi PCB end at the USB/Ethernet end; jacks overhang ~2
+INSERT_TOP_Z = 19.1
+PI_FLOOR = 11.11            # ticker_pi_seam_mount default (solder legs 2.5 est.)
+
+
+def _case(part, dX=0.0):
+    return Pos(X0 + dX, 0, FACE_Z) * Rot(0, 180, 0) * part
+
+
+def _cbox(X0_, X1, Y0, Y1, Z0, Z1):
+    return Pos(X0_, Y0, Z0) * Box(X1 - X0_, Y1 - Y0, Z1 - Z0, align=(Align.MIN,) * 3)
+
+
+def ghosts():
+    pcb_top = INSERT_TOP_Z + PI_FLOOR + 1.4
+    return {
+        "Pi USB jacks": _cbox(181.0, PI_END_X + 2.0, -25.5, 5.5, pcb_top, pcb_top + 16.0),
+        "Pi Ethernet jack": _cbox(181.0, PI_END_X + 2.0, 9.75, 25.75, pcb_top, pcb_top + 13.5),
+        "plug in the Pi's Ethernet": _cbox(PI_END_X + 2.0, 242.0, 11.9, 23.6, pcb_top + 1.0, pcb_top + 14.5),
+        "panel 2 power plug": _cbox(228.5, 242.5, -10.8, 11.2, INSERT_TOP_Z - 3, INSERT_TOP_Z + 8.0),
+        "spring frame (shifted 1.2)": (
+            _cbox(-7.5, 487.5, 30.1 - 1.2, 47.1, 58.5, 61.7) + _cbox(-7.5, 487.5, -47.1, -30.1 - 1.2, 58.5, 61.7)),
+    }
+
+
+def jack_bodies(dX=0.0, usbc_X=222.0, eth_X=264.0, xt60_X=306.0, Y=-10.0,
+                usbc_nut=(29.5, 3.0), usbc_body=(22.0, 15.0), eth_body=(22.0, 18.0, 25.0),
+                xt60_body=(16.0, 10.0, 20.0)):
+    """Behind the plate (inside the case), estimates: nut and barrel, Ethernet body, XT60 with cups."""
+    zi = FACE_Z - 3.6
+    u = usbc_X + dX
+    return {
+        "USB-C nut": Pos(u, Y, zi - usbc_nut[1]) * Cylinder(usbc_nut[0] / 2, usbc_nut[1], align=AC),
+        "USB-C barrel": Pos(u, Y, zi - usbc_body[1]) * Cylinder(usbc_body[0] / 2, usbc_body[1], align=AC),
+        "Ethernet body": _cbox(eth_X + dX - eth_body[0] / 2, eth_X + dX + eth_body[0] / 2,
+                               Y - eth_body[1] / 2, Y + eth_body[1] / 2, zi - eth_body[2], zi),
+        "XT60 body": _cbox(xt60_X + dX - xt60_body[0] / 2, xt60_X + dX + xt60_body[0] / 2,
+                           Y - xt60_body[1] / 2, Y + xt60_body[1] / 2, zi - xt60_body[2], zi),
+    }
+
+
+def fit_check(slide: float = 11.0, **jack_kw):
+    """Interference volumes (mm3) at every mm of the slide, and what passes the opening."""
+    part = build()
+    g = ghosts()
+    hits = {}
+    for i in range(int(slide) + 1):
+        dX = -slide + i
+        items = {"hatch": _case(part, dX), **jack_bodies(dX, **jack_kw)}
+        for a, sa in items.items():
+            for b, sb in g.items():
+                v = (sa & sb).volume
+                if v > 1e-3:
+                    hits.setdefault((a, b), []).append((dX, round(v, 1)))
+    passes = {}
+    for k, s in jack_bodies(-slide, **jack_kw).items():
+        bb = s.bounding_box()
+        passes[k] = dict(left=round(bb.min.X - 197.0, 2), right=round(330.0 - bb.max.X, 2),
+                         y=round(26.0 - max(abs(bb.min.Y), abs(bb.max.Y)), 2))
+    near = {}
+    for k, s in jack_bodies(0.0, **jack_kw).items():
+        for b, sb in g.items():
+            d = s.distance_to(sb)
+            if d < 5:
+                near[(k, b)] = round(d, 2)
+    return hits, passes, near
 
 
 if __name__ == "__main__":
     build()
     print(DERIVED)
+    hits, passes, near = fit_check()
+    print("hits:", hits or "none")
+    print("drop-in margins to the opening:", passes)
+    print("closed, under 5 mm:", near)
