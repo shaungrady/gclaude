@@ -1,21 +1,25 @@
-"""All-in-one test plate for the Panochron's printed parts (Dec 24).
+"""All-in-one test plate for the Panochron's printed parts (Dec 24, after review).
 
 One plate of small numbered pieces, each settling something a caliper can't, at the
 real parts' settings (PETG, 4 perimeters, 40%). It includes the port hatch's latch
-test (pieces 1 and 2), so it replaces panochron_hatch_latch_test.py.
+test (pieces 1 and 2), so it replaces panochron_hatch_latch_test.py. The seam bracket
+is not here: print the real one (ticker_seam_bracket), which checks both seams' holes.
 
-1  Hatch latch: the hatch's tab end with one hook pair (panochron_port_hatch).
-2  Trial frame for 1: the back pan's opening left end and hook notches, 1.8 thick
-   (about the powder-coated 1.6 sheet).
-3  USB-C jack rings, 3.6 thick (the hatch's panel), holes 21.8 (3S), 22.2 (3M), 22.6 (3L).
-(The Ethernet and XT60 cutouts are a rectangle and two holes each: a caliper on the
-jacks settles them, so jack_frame() is kept here but left off the plate.)
-4  Solder-leg gauge: 6 fingers 1.6 to 3.6 thick in 0.4 steps, labeled in tenths.
-5  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, three tapped
-   M2.5 posts (pilots 2.3 / 2.5 / 2.7, left to right from the "screw up" post) and that post (2.9 through, 5.6 x 2.2
-   counterbore under it), all at the mount's post height (Pi floor 11.11).
-6  Seam template: the seam bracket's four slots (35 across the seam, rows 64.86 apart,
-   +-1.5 slots) in a flat 1.6 H with a tick at each slot's center.
+1  Hatch latch: the real hatch's left end to case X 245, with its jacks (the USB-C hole
+   and nut notch beside the bottom hook), one hook pair, the spring tab and a rib
+   closing the cut (panochron_port_hatch, jacks at their estimated places).
+2  Trial frame for 1: the back pan's opening left end, hook notches and the closed
+   stop (opening to X 246, 1.0 past the piece's end), 1.8 thick (about the coated
+   1.6 sheet; it is far less stiff than the aluminum).
+3  Solder-leg gauge: 11 fingers 1.4 to 3.4 thick in 0.2 steps, labeled in tenths.
+4  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, three tapped
+   M2.5 posts (pilots 2.3 / 2.5 / 2.7, labeled 23 25 27) and the "screw up" post
+   (2.9 through, 5.6 x 2.2 counterbore under it), all at the mount's post height
+   (Pi floor 11.11); and a 1.4 shim with 2.9 holes standing in for the Pi's board.
+
+(The USB-C rings, the Ethernet and XT60 frames and the seam template came off after
+review: the USB-C jack takes 21.5 to 27 mm holes, a caliper settles the others, and the
+real seam bracket tests more than the template. jack_frame() is kept.)
 
 Print orientation: as modeled, everything flat on the bed; piece 1 outer face down.
 Labels are raised 0.6 on top faces that don't bear on anything.
@@ -36,9 +40,9 @@ AC = (Align.CENTER, Align.CENTER, Align.MIN)
 DERIVED: dict = {}
 
 
-def label(s: str, x: float, y: float, z: float, size: float = 6.0, h: float = 0.6):
+def label(s: str, x: float, y: float, z: float, size: float = 6.0, h: float = 0.6, rot: float = 0.0):
     return Pos(x, y, z) * extrude(Text(s, font_size=size, font_style=FontStyle.BOLD,
-                                       align=(Align.MIN, Align.MIN)), h)
+                                       align=(Align.MIN, Align.MIN), rotation=rot), h)
 
 
 def _flat(part, x0, y0):
@@ -47,15 +51,15 @@ def _flat(part, x0, y0):
     return Pos(x0 - bb.min.X, y0 - bb.min.Y, -bb.min.Z) * part
 
 
-def latch_pieces(cut_X=229.0, frame_t=1.8, frame=(183.0, 246.0, 33.0), opening=(197.0, 240.0, 26.0),
+def latch_pieces(cut_X=245.0, frame_t=1.8, frame=(183.0, 255.0, 40.0), opening=(197.0, 246.0, 26.0),
                  notch=(203.5, 214.5, 28.0)):
     x = lambda X: HATCH.X0 - X  # noqa: E731
-    full = HATCH.build(jacks=False)
+    full = HATCH.build(jacks=True)
     piece = full & HATCH._box(191.0, cut_X, -31, 31, 0, 20)
     bh = 25.5
     top = 2.0 + 1.6
     piece += HATCH._box(cut_X - 2.4, cut_X, -bh, bh, top, top + 6.0)
-    piece += label("1", x(220.0) - 2.5, -14.0, top)
+    piece += label("1", x(227.0), 11.0, top)
     fX0, fX1, fh = frame
     pan = Pos(x((fX0 + fX1) / 2), 0, 0) * extrude(RectangleRounded(fX1 - fX0, 2 * fh, 3.0), frame_t)
     o0, o1, oh = opening
@@ -63,7 +67,7 @@ def latch_pieces(cut_X=229.0, frame_t=1.8, frame=(183.0, 246.0, 33.0), opening=(
     for s in (-1, 1):
         y0, y1 = sorted((s * (oh - 0.5), s * notch[2]))
         pan -= HATCH._box(notch[0], notch[1], y0, y1, 0, frame_t)
-    pan += label("2", x(240.0), -32.6, frame_t, size=2.4)
+    pan += label("2", x(253.0), -3.0, frame_t, size=6.0)
     return piece, pan
 
 
@@ -92,15 +96,15 @@ def jack_frame(num, cut, pitch, slot, hole_d=3.4, border=3.0, t=3.6):
     return f
 
 
-def leg_gauge(t0=1.6, t1=3.6, step=0.4, w=5.0, pitch=7.0, finger=14.0, root=(8.0, 3.0)):
+def leg_gauge(t0=1.4, t1=3.4, step=0.2, w=5.0, pitch=7.0, finger=14.0, root=(10.0, 3.0)):
     n = int(round((t1 - t0) / step)) + 1
     lead = 8.0                       # a plain end for the piece number
     g = Pos(-lead, 0, 0) * Box(n * pitch + lead, root[0], root[1], align=A)
     for i in range(n):
         th = t0 + i * step
         g += Pos(i * pitch + (pitch - w) / 2, root[0], 0) * Box(w, finger, th, align=A)
-        g += label(f"{int(round(th * 10))}", i * pitch + 0.9, 2.0, root[1], size=4.0)
-    g += label("4", -lead + 1.5, 1.5, root[1], size=5.0)
+        g += label(f"{int(round(th * 10))}", i * pitch + 5.6, 1.0, root[1], size=5.5, rot=90)
+    g += label("3", -lead + 1.2, 2.5, root[1], size=6.0)
     return g
 
 
@@ -120,8 +124,19 @@ def mount_corner(plate_t=3.0, pi_floor=11.11, post_d=6.0, pilots=(2.3, 2.5, 2.7)
     c += Pos(ux, uy, 0) * Cylinder(post_d / 2, pi_floor, align=AC)
     c -= Pos(ux, uy, 0) * Cylinder(up_d / 2, pi_floor, align=AC)
     c -= Pos(ux, uy, 0) * Cylinder(cbore[0] / 2, cbore[1], align=AC)
-    c += label("5", 38.5, 2.0, plate_t, size=5.0)
+    for px, d in zip(posts_x, pilots):
+        c += label(f"{int(round(d * 10))}", px - 3.3, 9.6, plate_t, size=4.5)
+    c += label("4", 39.0, 2.5, plate_t, size=6.0)
     return c
+
+
+def pcb_shim(t=1.4, holes=(5.5, 14.0, 22.5), hole_d=2.9, w=34.0, h=10.0):
+    """The Pi's 1.4 board, for the pilots' screw test (holes on the posts' 8.5 pitch)."""
+    p = Box(w, h, t, align=A)
+    for hx in holes:
+        p -= Pos(hx, h / 2, 0) * Cylinder(hole_d / 2, t, align=AC)
+    p += label("4", 27.0, 2.2, t, size=6.0)
+    return p
 
 
 def seam_template(t=1.6, strap=(1.0, 14.2), strap_len=50.0, web_w=8.0, screw_d=3.6, slot=1.5):
@@ -142,25 +157,18 @@ def seam_template(t=1.6, strap=(1.0, 14.2), strap_len=50.0, web_w=8.0, screw_d=3
 
 def build(gap: float = 6.0):
     piece, pan = latch_pieces()
-    rings = usbc_rings()
     gauge = leg_gauge()
     corner = mount_corner()
-    seam = seam_template()
+    shim = pcb_shim()
 
     items = []
-    # Row 1 (y 0..): frame, latch piece, seam template, mount corner over the Ethernet frame.
-    items.append(_flat(pan, 0, 0))
-    items.append(_flat(piece, 70 + gap, 0))
-    items.append(_flat(seam, 70 + 40 + 2 * gap, 0))
-    xr = 70 + 40 + 50 + 3 * gap
-    items.append(_flat(corner, xr, 0))
-    # Row 2.
-    y2 = 78.0 + gap
     x = 0.0
-    for r in rings:
-        items.append(_flat(r, x, y2))
-        x = round(x + r.bounding_box().size.X + gap, 1)
-    items.append(_flat(gauge, x, y2))
+    for p in (pan, piece, corner):
+        items.append(_flat(p, x, 0))
+        x = round(x + p.bounding_box().size.X + gap, 1)
+    xc = items[-1].bounding_box().min.X
+    items.append(_flat(shim, round(xc, 1), round(items[-1].bounding_box().max.Y + gap, 1)))
+    items.append(_flat(gauge, 0, round(pan.bounding_box().size.Y + gap, 1)))
     from build123d import Mesher
     for it in items:
         assert len(it.solids()) == 1, "a piece is more than one body"

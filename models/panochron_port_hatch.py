@@ -15,14 +15,19 @@ Fastening (`fastening`): "slide" is a battery door. Six fixed hooks on the long 
 drop in through notches in the opening 11 mm left of the closed place, then the hatch
 slides right and the hooks run under the pan; they carry the cable pulls. A spring tab
 cut from the lip by a U-slit drops its tooth into the opening's left end and only
-stops it sliding back; lift the tab's end (a fingernail scoop) to open. "none" is
-the plate alone.
+stops it sliding back; lift the tab's end to open. The tab is thinned to 1.2 on the
+pan side (0.8 off the 2.0 lip) and its tooth reaches 1.0 past the pan's outer face, so
+riding over the pan bends it about 1.8% at its root (X 208.5, where the body starts;
+the full lip and a 2.0 tooth would be about 6%, past PETG's yield). The 0.8 gap under
+the thinned end is where a fingernail goes. "none" is the plate alone.
 
 Frame: x = 263.5 - X (the case's X along the bar seen from the back), y = Y (up from
 the window center), z = 65.3 - Z (into the case from the hatch face). The "bottom"
 render shows the hatch as seen from behind the case. Print orientation: as modeled,
 outer face down on the textured sheet (z = 0), ribs up. The hooks are 2 mm flat
-overhangs; the tie windows bridge 4 mm.
+overhangs (gap and hook on layer lines at 0.2 mm): slice with --set
+enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100 --set overhang_fan_speed_1=80
+so their first loops get full fan. The tie windows bridge 4 mm.
 
 `python models/panochron_port_hatch.py` also runs fit_check(): the hatch and its jack
 bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
@@ -81,17 +86,18 @@ def build(
     washer_d: float = 7.0,
     tool_clear: float = 1.0,          # extra rib notch radius round a nut or washer
     vents_X: tuple = tuple(216.0 + 16 * i for i in range(7)),
-    vent: tuple = (5.0, 16.0), vent_Y0: float = 7.0,
+    vent: tuple = (5.0, 16.0), vent_Y0: float = 6.6,   # ends 0.5 short of the edge rib
     tie_w: float = 4.0, tie_h: float = 2.6, tie_ys: tuple = (-17.0, 2.0),
     fastening: str = "slide",         # "slide" (battery door) or "none"
     hook_X: tuple = (220.0, 268.0, 316.0), hook_w: float = 10.0, hook_out: float = 2.0,
     hook_t: float = 2.0,
-    hook_gap: float = 1.9,            # lip to hook: the pan (1.6) plus powder coat and play
+    hook_gap: float = 2.0,            # lip to hook: the pan (1.6) plus powder coat and play; on a layer line
     hook_lead: float = 0.6,           # 45-degree lead-in under each hook's leading (right) end
     tab: tuple = (195.0, 212.0, 8.0, 20.0),  # case X free end, X root, Y0, Y1
     slit: float = 0.8,
-    tooth: tuple = (197.2, 199.6), tooth_h: float = 2.0, tooth_flat: float = 1.2,
-    scoop: float = 1.0,               # 45-degree undercut on the tab's free end, pan side
+    tooth: tuple = (197.2, 199.6), tooth_reach: float = 1.0, tooth_flat: float = 1.2,
+    tab_thin: float = 0.8,            # taken off the tab's pan side, from its free end to the body
+    scoop: float = 0.0,               # optional 45-degree undercut on the free end (the thinning does it)
     jacks: bool = True,               # False: no jack cutouts (the latch test print)
 ):
     oX0, oX1, oh = outline
@@ -142,13 +148,17 @@ def build(
         part -= _box(oX0 - 1, tX1, tY0 - slit, tY0, 0, lip_t)
         part -= _box(oX0 - 1, tX1, tY1, tY1 + slit, 0, lip_t)
         part -= _box(oX0 - 1, tX0, tY0 - slit, tY1 + slit, 0, lip_t)
-        # Fingernail scoop: undercut the free end on the pan side.
+        # Thin the tab on the pan side, from its free end to the body (its root).
+        zt = lip_t - tab_thin
+        if tab_thin > 0:
+            part -= _box(oX0 - 1, bX0, tY0, tY1, zt, lip_t)
         xe = x(tX0)
-        part -= _xz_prism([(xe, lip_t), (xe - scoop, lip_t), (xe, lip_t - scoop)], tY0 - 0.1, tY1 + 0.1)
+        if scoop > 0:
+            part -= _xz_prism([(xe, zt), (xe - scoop, zt), (xe, zt - scoop)], tY0 - 0.1, tY1 + 0.1)
         # Tooth: square face toward the opening's left edge, ramp on the right.
         a, b = x(tooth[0]), x(tooth[1])
-        part += _xz_prism([(a, lip_t), (a, lip_t + tooth_h), (a - tooth_flat, lip_t + tooth_h), (b, lip_t)],
-                          tY0, tY1)
+        zt_top = lip_t + tooth_reach
+        part += _xz_prism([(a, zt), (a, zt_top), (a - tooth_flat, zt_top), (b, zt)], tY0, tY1)
     elif fastening != "none":
         raise ValueError(f"unknown fastening {fastening!r}")
 
@@ -169,6 +179,8 @@ def build(
         cross_rib_to_nut_or_washer=round(rib_to_nut, 2),
         vent_to_edge_rib=round(inner - (vent_Y0 + vent[1]), 2),
         hook_gap_vs_pan=round(hook_gap - pan_t, 2),
+        tab_root_strain_pct=round(100 * 3 * (lip_t - tab_thin) * tooth_reach
+                                  / (2 * (body[0] - (tooth[0] + tooth[1]) / 2) ** 2), 2) if fastening == "slide" else None,
     )
     return part
 
