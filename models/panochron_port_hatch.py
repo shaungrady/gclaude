@@ -12,7 +12,7 @@ body fills the opening through the pan's 1.6 mm, so each jack takes a 3.6 mm pan
 notched where a nut or washer needs room. Zip-tie windows through the cross ribs.
 
 Fastening (`fastening`): "slide" is a battery door. Six fixed hooks on the long edges
-drop in through 7 mm notches in the opening 7 mm left of the closed place, then the hatch
+drop in through 8 mm notches in the opening 8 mm left of the closed place, then the hatch
 slides right and the hooks run under the pan; they carry the cable pulls. A spring tab
 cut from the lip by a U-slit drops its tooth into the opening's left end and only
 stops it sliding back; lift the tab's end to open. The tab is thinned to 1.2 on the
@@ -36,7 +36,7 @@ pan's opening, at every millimeter of the slide.
 Jacks (Dec 26 review): USB-C 226.5, XT60 267.25, Ethernet 308, all on Y -8. The
 Ethernet sits farthest from the Pi so the cable from the Pi's jack can bend gently; on
 Y -8 the USB-C nut's notch leaves at least 2.2 of rib behind the bottom-left hook; the
-7 mm slide keeps the USB-C barrel off the Pi's USB jacks during the drop. Readings
+8 mm slide keeps the USB-C barrel off the Pi's USB jacks during the drop. Readings
 still needed: for each jack, the front flange, the body or barrel behind the panel
 (size and how far it reaches inward), the screw sizes and spacing, and the thickest
 panel it takes; the cable lengths; and how tall panel 2's power plug stands above the
@@ -83,7 +83,7 @@ def _xz_prism(pts, y0, y1):
 
 
 def build(
-    outline: tuple = (193.0, 334.0, 30.0),   # case X0, X1, half height (141 x 60)
+    outline: tuple = (193.0, 334.0, 31.0),   # case X0, X1, half height (141 x 62; covers the hook notches)
     outline_r: float = 4.0,
     body: tuple = (208.5, 329.0, 25.5),      # closed: case X0, X1, half height
     body_r: float = 1.5,
@@ -96,10 +96,10 @@ def build(
     # Jacks, case X. ESTIMATES until measured on the parts.
     usbc_X: float = 226.5, usbc_hole_d: float = 22.2, usbc_nut_d: float = 29.5,
     # Ethernet: Adafruit #909, two supplied 4-40 x 10 screws 25 apart into the jack's own
-    # ears (no nuts), body 20 wide behind the flange [Pub]; height 18 [E]. Placed farthest
+    # ears (no nuts), boot 20 x 20 behind the 33-wide flange, 28 deep [Pub]. Placed farthest
     # from the Pi so its cable can bend gently. XT60EW-M: M2.5 holes [Pub, retailer],
     # spacing and cutout [E].
-    eth_X: float = 308.0, eth_cut: tuple = (20.5, 18.0), eth_pitch: float = 25.0, eth_hole_d: float = 3.2,
+    eth_X: float = 308.0, eth_cut: tuple = (20.5, 20.5), eth_pitch: float = 25.0, eth_hole_d: float = 3.2,
     xt60_X: float = 267.25, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 2.9,
     washer_d: float = 7.0,
     tool_clear: float = 1.0,          # extra rib notch radius round a washer
@@ -108,7 +108,7 @@ def build(
     vent: tuple = (5.0, 16.0), vent_Y0: float = 6.6,   # ends 0.5 short of the edge rib
     tie_w: float = 4.0, tie_h: float = 2.6, tie_ys: tuple = (-17.0, 2.0),
     fastening: str = "slide",         # "slide" (battery door) or "none"
-    hook_X: tuple = (220.0, 268.0, 316.0), hook_w: float = 6.0, hook_out: float = 2.0,   # closed; 7 mm notches, 7 mm slide
+    hook_X: tuple = (220.0, 268.0, 316.0), hook_w: float = 6.0, hook_out: float = 3.0,   # closed; 8 mm notches, 8 mm slide
     hook_t: float = 2.0,
     hook_gap: float = 2.0,            # lip to hook: the pan (1.6) plus powder coat and play; on a layer line
     hook_lead: float = 0.6,           # 45-degree lead-in under each hook's leading (right) end
@@ -117,6 +117,7 @@ def build(
     tooth: tuple = (197.2, 199.6), tooth_reach: float = 1.0, tooth_flat: float = 1.2,
     tab_thin: float = 0.8,            # taken off the tab's pan side, from its free end to the body
     scoop: float = 0.0,               # optional 45-degree undercut on the free end (the thinning does it)
+    grip: tuple = (196.0, 197.6, 199.2), grip_w: float = 0.8, grip_d: float = 0.4,  # grooves across the tab's outer face, to find it by feel
     jacks: bool = True,               # False: no jack cutouts (the latch test print)
 ):
     oX0, oX1, oh = outline
@@ -173,6 +174,8 @@ def build(
             part -= _box(oX0 - 1, tX1, tY0, tY1, zt, lip_t)
         # Free the tab to its root: no body or rib over it (the rib ring opens to a C).
         part -= _box(bX0 - 0.1, tX1, tY0 - slit, tY1 + slit, zt, lip_t + pan_t + rib_h + 1)
+        for gX in grip:
+            part -= _box(gX - grip_w / 2, gX + grip_w / 2, tY0, tY1, 0, grip_d)
         xe = x(tX0)
         if scoop > 0:
             part -= _xz_prism([(xe, zt), (xe - scoop, zt), (xe, zt - scoop)], tY0 - 0.1, tY1 + 0.1)
@@ -211,7 +214,7 @@ def build(
 # --- Fit check in the case (case frame X, Y, Z; ghosts are estimates) -------------
 PI_END_X = 202.5            # Pi PCB end at the USB/Ethernet end; jacks overhang ~2
 INSERT_TOP_Z = 19.1
-PI_FLOOR = 12.0             # worst case: ticker_pi_seam_mount with solder legs 3.4 (11.2 at 2.5)
+PI_FLOOR = 12.2             # worst case: ticker_pi_seam_mount with solder legs 3.4 (11.2 at 2.5)
 
 
 def _case(part, dX=0.0):
@@ -230,12 +233,12 @@ def ghosts():
         "plug in the Pi's Ethernet": _cbox(PI_END_X + 2.8, 242.0, 11.9, 23.6, pcb_top + 1.0, pcb_top + 14.5),
         "panel 2 power plug": _cbox(228.5, 242.5, -10.8, 11.2, INSERT_TOP_Z - 3, INSERT_TOP_Z + 8.0),
         "spring frame (shifted 1.2)": (
-            _cbox(-7.5, 487.5, 30.1 - 1.2, 47.1, 58.5, 61.7) + _cbox(-7.5, 487.5, -47.1, -30.1 - 1.2, 58.5, 61.7)),
+            _cbox(-7.5, 487.5, 30.6 - 1.2, 47.1, 58.5, 61.7) + _cbox(-7.5, 487.5, -47.1, -30.6 - 1.2, 58.5, 61.7)),
     }
 
 
 def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=308.0, xt60_X=267.25, Y=-8.0,
-                usbc_nut=(29.5, 3.0), usbc_body=(22.0, 30.0), eth_body=(20.0, 18.0, 25.0),
+                usbc_nut=(29.5, 3.0), usbc_body=(22.0, 30.0), eth_body=(20.0, 20.0, 25.0),
                 xt60_body=(16.0, 10.0, 20.0)):
     """Behind the plate (inside the case), estimates: nut and barrel, Ethernet body, XT60 with cups."""
     zi = FACE_Z - 3.6
@@ -250,7 +253,7 @@ def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=308.0, xt60_X=267.25, Y=-8.0,
     }
 
 
-def fit_check(slide: float = 7.0, **jack_kw):
+def fit_check(slide: float = 8.0, **jack_kw):
     """Interference volumes (mm3) at every mm of the slide, and what passes the opening."""
     part = build()
     g = ghosts()
