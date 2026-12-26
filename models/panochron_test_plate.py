@@ -1,4 +1,4 @@
-"""All-in-one test plate for the Panochron's printed parts (Dec 24, after review).
+"""All-in-one test plate for the Panochron's printed parts (Dec 26, after the second review).
 
 One plate of small numbered pieces, each settling something a caliper can't, at the
 real parts' settings (PETG, 4 perimeters, 40%). It includes the port hatch's latch
@@ -18,8 +18,11 @@ is not here: print the real one (ticker_seam_bracket), which checks both seams' 
    M2.5 posts (pilots 2.3 / 2.5 / 2.7, labeled, 0.4 lead-ins) at the mount's post height
    (11.2); and a 1.4 shim with 2.9 holes standing in for the Pi's board. The posts take
    the M2.5 x 8 screws and the brass M-F standoffs' studs alike.
-5  Jack strip: the hatch's XT60 and Ethernet cutouts and screw holes in its real 3.6
-   panel, cut from the hatch model (case X 250..326, Y -22..5).
+jack_strip(), the XT60 and Ethernet cutouts in the real 3.6 panel, is off this plate:
+the Ethernet jack hasn't arrived and the XT60's sizes are estimates. Print it, with its
+ribs, once they're measured. usbc_rings(), jack_frame() and seam_template() are earlier
+pieces, kept but unused (the USB-C jack takes 21.5 to 27 mm holes; the real seam
+bracket tests more than the template).
 
 Print orientation: as modeled, everything flat on the bed; piece 1 outer face down.
 Labels are raised 0.6 on top faces that don't bear on anything.
@@ -58,7 +61,7 @@ def latch_pieces(cut_X=245.0, frame_t=1.8, frame=(180.0, 255.0, 40.0), opening=(
     piece = full & HATCH._box(191.0, cut_X, -32, 32, 0, 20)
     bh = 25.5
     top = 2.0 + 1.6
-    piece += HATCH._box(cut_X - 2.4, cut_X, -bh, bh, top, top + 6.0)
+    piece += HATCH._box(242.2, cut_X, -bh, bh, top, top + 6.0)
     piece += label("1", x(227.0), 11.0, top)
     fX0, fX1, fh = frame
     pan = Pos(x((fX0 + fX1) / 2), 0, 0) * extrude(RectangleRounded(fX1 - fX0, 2 * fh, 3.0), frame_t)
@@ -123,7 +126,7 @@ def mount_corner(plate_t=3.0, pi_floor=11.2, post_d=6.0, pilots=(2.3, 2.5, 2.7),
         c -= Pos(px, py, 1.0) * Cylinder(d / 2, pi_floor, align=AC)
         c -= Pos(px, py, pi_floor - lead_in) * Cone(d / 2, d / 2 + lead_in, lead_in, align=AC)
     for px, d in zip(posts_x, pilots):
-        c += label(f"{int(round(d * 10))}", px - 3.3, 9.6, plate_t, size=4.5)
+        c += label(f"{int(round(d * 10))}", px - 3.8, 9.2, plate_t, size=5.5)
     c += label("4", 39.0, 2.5, plate_t, size=6.0)
     return c
 
@@ -166,7 +169,6 @@ def build(gap: float = 6.0):
     gauge = leg_gauge()
     corner = mount_corner()
     shim = pcb_shim()
-    strip = jack_strip()
 
     items = []
     x = 0.0
@@ -177,7 +179,7 @@ def build(gap: float = 6.0):
     items.append(_flat(shim, round(xc, 1), round(items[-1].bounding_box().max.Y + gap, 1)))
     y2 = round(pan.bounding_box().size.Y + gap, 1)
     items.append(_flat(gauge, 0, y2))
-    items.append(_flat(strip, round(gauge.bounding_box().size.X + gap, 1), y2))
+
     from build123d import Mesher
     for it in items:
         assert len(it.solids()) == 1, "a piece is more than one body"

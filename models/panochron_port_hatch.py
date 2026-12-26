@@ -104,7 +104,7 @@ def build(
     washer_d: float = 7.0,
     tool_clear: float = 1.0,          # extra rib notch radius round a washer
     usbc_clear: float = 0.5,          # extra rib notch radius round the USB-C nut (keeps 2.2 of rib behind the hook)
-    vents_X: tuple = tuple(216.0 + 16 * i for i in range(7)),
+    vents_X: tuple = tuple(232.0 + 16 * i for i in range(6)),   # 216 dropped: it would leave the tab's root a 0.5 wall
     vent: tuple = (5.0, 16.0), vent_Y0: float = 6.6,   # ends 0.5 short of the edge rib
     tie_w: float = 4.0, tie_h: float = 2.6, tie_ys: tuple = (-17.0, 2.0),
     fastening: str = "slide",         # "slide" (battery door) or "none"
@@ -189,6 +189,8 @@ def build(
     inner = bh - rib_w
     vent_to_cross_rib = min(abs(vX - cX) - vent[0] / 2 - rib_w / 2 for vX in vents_X for cX in cross_rib_X)
     assert vent_to_cross_rib > 0.5, "a cross rib runs over a vent slot"
+    if fastening == "slide":
+        assert min(vX - vent[0] / 2 for vX in vents_X) - tab[1] >= 3.0, "a vent slot weakens the tab's root"
     feats = [(usbc_X, usbc_nut_d / 2)] + keep[1:]
     rib_to_nut = min(abs(cX - kX) - r - rib_w / 2 for cX in cross_rib_X for kX, r in feats)
     DERIVED.clear()
