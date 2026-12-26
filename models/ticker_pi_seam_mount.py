@@ -21,16 +21,19 @@ GPIO edge (Bonnet) toward the panels' top. The Bonnet's ribbon plug is then near
 seam; the ribbon runs ~125 mm along the bar to panel 1's IN.
 
 Bonnet: the Bonnet uses Pi Zero hole spacing, so only the Pi's two GPIO-side holes
-line up with it. Nylon standoff studs can't cut a thread in PETG, so at those two holes
-the mount has a through hole with a counterbore underneath: an M2.5 x 14 pan head goes up
-through the mount and the Pi into the female end of an ~11 mm male-female standoff
-(fitted female end down); the Bonnet goes on the male ends with nuts. Fit those two
-screws and standoffs before the mount goes on the panels. The other two holes take
-M2.5 x 8 steel pan head screws into tapped pilots (standoff="insert" for heat-set
-inserts instead: M2.5 x 4, 4.2 mm hole).
+line up with it. There two BRASS M2.5 x 11 male-female standoffs (6 mm stud) thread
+their studs down through the Pi into the tapped posts (about 4.6 mm of thread; nylon
+studs can't cut PETG), and the Bonnet sits on their female ends with M2.5 x 5 or 6
+screws. The other two Pi holes take M2.5 x 8 steel pan heads into tapped posts. So
+the mount goes on the panels first (its M3 screws and the ribbon plugs under the Pi
+stay reachable), then the Pi. gpio_side="screw_up" is the older way (M2.5 x 14 up
+through a counterbore into a female-down standoff; its thread depended on the solder
+legs and its counterbore ceiling prints in air). standoff="insert" for heat-set
+inserts instead (M2.5 x 4, 4.2 mm hole).
 
 Print orientation: as modeled, the face that sits on the panels down (z = 0), fins
-and standoffs up. No overhangs. PETG, 4 perimeters (the standoffs are tapped).
+and standoffs up. No overhangs. PETG, 4 perimeters (the standoffs are tapped). The post
+height rounds up to a 0.2 mm layer, and each pilot has a 0.4 x 45-degree lead-in.
 
 Model frame: the seam is at x = 0, panel 1 at x < 0, panel 2 at x > 0 (seen from the
 back); Y up from the panels' bottom edge; Z out of the back, 0 at the insert tops. In
@@ -39,8 +42,13 @@ the panel frame of ticker_common it sits at x = 160.
 Fasteners: 4 x M3 x 8 flanged button head (ISO 7380-2) into the inserts, or plain button
 heads on 7 mm washers: ~5 mm of thread in the 7.67 mm inserts; snug, about 0.2 N m. Zip ties:
 put the locks on the fins' inner faces, never on top (the rail shelves are 3 mm above). Kapton
-on the Pi's solder side helps where the ribbon passes under it. Re-tighten the M2.5 screws
-after the first long full-white run.
+on the Pi's solder side helps where the ribbon passes under it. M2.5 into the tapped posts
+(screws and standoff studs): by hand, about 0.15 N m at most, and don't re-tighten later
+(a printed thread strips; the joint needs no preload). Re-snug the M3s once after the
+first warm day.
+
+Waits on the Pi's solder-leg height (the tallest thing under the board at each end,
+legs or SD socket): the floor is legs + 7.61 + 1.0, rounded up to 0.2.
 """
 from __future__ import annotations
 
@@ -48,7 +56,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build123d import (Axis, Box, Cylinder, Pos, Align, SlotCenterToCenter, extrude,  # noqa: E402
+from build123d import (Axis, Box, Cone, Cylinder, Pos, Align, SlotCenterToCenter, extrude,  # noqa: E402
                        Plane, fillet, chamfer)
 import ticker_common as T  # noqa: E402
 
@@ -76,7 +84,8 @@ def build(
     slot: float = 1.5,           # slot travel each way along the bar
     edge_r: float = 1.0,
     bottom_chamfer: float = 0.4,
-    gpio_side: str = "screw_up", # GPIO-side Pi holes: "screw_up" (through + counterbore below) or as `standoff`
+    gpio_side: str = "tap",      # GPIO-side Pi holes: "tap" (brass M-F standoff studs), "screw_up" or "insert"
+    lead_in: float = 0.4,        # 45-degree chamfer at the top of each tapped pilot
     up_hole_d: float = 2.9,      # M2.5 clearance through the column
     cbore_d: float = 5.6,        # counterbore for an M2.5 pan head (ISO 7045: 5.0 x 1.75)
     cbore_h: float = 2.2,
@@ -94,7 +103,8 @@ def build(
     if standoff == "insert":
         assert standoff_d >= 4.6 + 2 * 1.6 - 1e-6, "wall around the M2.5 insert (4.6 OD) < 1.6 mm (refs/joinery)"
     if pi_floor is None:
-        pi_floor = round(T.PI_UNDER + T.PLUG_ABOVE + T.PLUG_CLEAR, 2)
+        import math
+        pi_floor = round(math.ceil((T.PI_UNDER + T.PLUG_ABOVE + T.PLUG_CLEAR) / 0.2 - 1e-6) * 0.2, 2)
     H = T.PANEL_H
     if pi_y0 is None:
         pi_y0 = (H - T.PI_W) / 2
@@ -148,6 +158,8 @@ def build(
             else:
                 d = pilot_d if mode == "tap" else insert_d
                 part -= Pos(hx, hy, 0) * Cylinder(d / 2, pi_floor, align=AC)
+                if mode == "tap" and lead_in > 0:
+                    part -= Pos(hx, hy, pi_floor - lead_in) * Cone(d / 2, d / 2 + lead_in, lead_in, align=AC)
     for x in (-T.END_X, T.END_X):
         for y in (T.ROW_Y, H - T.ROW_Y):
             part -= extrude(Plane.XY * (Pos(x, y, 0) * SlotCenterToCenter(2 * slot, screw_d)), amount=plate_t)

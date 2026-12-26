@@ -12,7 +12,7 @@ body fills the opening through the pan's 1.6 mm, so each jack takes a 3.6 mm pan
 notched where a nut or washer needs room. Zip-tie windows through the cross ribs.
 
 Fastening (`fastening`): "slide" is a battery door. Six fixed hooks on the long edges
-drop in through notches in the opening 11 mm left of the closed place, then the hatch
+drop in through 7 mm notches in the opening 7 mm left of the closed place, then the hatch
 slides right and the hooks run under the pan; they carry the cable pulls. A spring tab
 cut from the lip by a U-slit drops its tooth into the opening's left end and only
 stops it sliding back; lift the tab's end to open. The tab is thinned to 1.2 on the
@@ -33,13 +33,14 @@ so their first loops get full fan. The tie windows bridge 4 mm.
 bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
 pan's opening, at every millimeter of the slide.
 
-Jacks moved right of the shell spec's first places (Dec 24) so the USB-C barrel clears
-the Pi's USB jacks during the slide: USB-C 226.5, Ethernet 267.25, XT60 308 (40.75
-apart). Readings still needed: for each jack, the front flange, the body or barrel
-behind the panel (size and how far it reaches inward), the screw or nut sizes and
-spacing, and the thickest panel it takes; the cable lengths; the XT60's part number;
-and how tall panel 2's power plug stands above the insert tops with its wires bent
-away (the USB-C barrel sits over it).
+Jacks (Dec 26 review): USB-C 226.5, XT60 267.25, Ethernet 308, all on Y -8. The
+Ethernet sits farthest from the Pi so the cable from the Pi's jack can bend gently; on
+Y -8 the USB-C nut's notch leaves at least 2.2 of rib behind the bottom-left hook; the
+7 mm slide keeps the USB-C barrel off the Pi's USB jacks during the drop. Readings
+still needed: for each jack, the front flange, the body or barrel behind the panel
+(size and how far it reaches inward), the screw sizes and spacing, and the thickest
+panel it takes; the cable lengths; and how tall panel 2's power plug stands above the
+insert tops with its wires bent away (the USB-C barrel sits over it).
 """
 from __future__ import annotations
 
@@ -62,6 +63,19 @@ def _box(X0_, X1, Y0, Y1, z0, z1):
     return Pos((x0 + x1) / 2, (Y0 + Y1) / 2, z0) * Box(x1 - x0, Y1 - Y0, z1 - z0, align=AC)
 
 
+def _rib_behind(part, xc, bh, rib_w, hook_w, top, rib_h, n=13):
+    """Thinnest rib (mm, in Y) behind a hook pair, sampled along the hook, both edges."""
+    from build123d import Box as _B
+    worst = 9.9
+    for sgn in (-1, 1):
+        for i in range(n):
+            xs = xc - hook_w / 2 + hook_w * i / (n - 1)
+            probe = Pos(xs, sgn * (bh - rib_w / 2), top + rib_h / 2) * _B(0.2, rib_w, 1.0)
+            v = (part & probe).volume
+            worst = min(worst, v / (0.2 * 1.0))
+    return worst
+
+
 def _xz_prism(pts, y0, y1):
     """A prism from (x, z) points, spanning y0..y1."""
     sk = Plane.XZ * Polygon(*pts, align=None)
@@ -78,22 +92,27 @@ def build(
     rib_w: float = 2.4,
     rib_h: float = 6.0,
     cross_rib_X: tuple = (243.5, 288.6),  # between the jacks' nuts and washers
-    jack_Y: float = -10.0,
+    jack_Y: float = -8.0,             # 2 above the old line, so the USB-C nut leaves the rib behind the hooks whole
     # Jacks, case X. ESTIMATES until measured on the parts.
     usbc_X: float = 226.5, usbc_hole_d: float = 22.2, usbc_nut_d: float = 29.5,
-    eth_X: float = 267.25, eth_cut: tuple = (22.0, 18.0), eth_pitch: float = 32.0, eth_hole_d: float = 3.4,
-    xt60_X: float = 308.0, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 3.4,
+    # Ethernet: Adafruit #909, two supplied 4-40 x 10 screws 25 apart into the jack's own
+    # ears (no nuts), body 20 wide behind the flange [Pub]; height 18 [E]. Placed farthest
+    # from the Pi so its cable can bend gently. XT60EW-M: M2.5 holes [Pub, retailer],
+    # spacing and cutout [E].
+    eth_X: float = 308.0, eth_cut: tuple = (20.5, 18.0), eth_pitch: float = 25.0, eth_hole_d: float = 3.2,
+    xt60_X: float = 267.25, xt60_cut: tuple = (16.0, 10.0), xt60_pitch: float = 28.0, xt60_hole_d: float = 2.9,
     washer_d: float = 7.0,
-    tool_clear: float = 1.0,          # extra rib notch radius round a nut or washer
+    tool_clear: float = 1.0,          # extra rib notch radius round a washer
+    usbc_clear: float = 0.5,          # extra rib notch radius round the USB-C nut (keeps 2.2 of rib behind the hook)
     vents_X: tuple = tuple(216.0 + 16 * i for i in range(7)),
     vent: tuple = (5.0, 16.0), vent_Y0: float = 6.6,   # ends 0.5 short of the edge rib
     tie_w: float = 4.0, tie_h: float = 2.6, tie_ys: tuple = (-17.0, 2.0),
     fastening: str = "slide",         # "slide" (battery door) or "none"
-    hook_X: tuple = (220.0, 268.0, 316.0), hook_w: float = 10.0, hook_out: float = 2.0,
+    hook_X: tuple = (220.0, 268.0, 316.0), hook_w: float = 6.0, hook_out: float = 2.0,   # closed; 7 mm notches, 7 mm slide
     hook_t: float = 2.0,
     hook_gap: float = 2.0,            # lip to hook: the pan (1.6) plus powder coat and play; on a layer line
     hook_lead: float = 0.6,           # 45-degree lead-in under each hook's leading (right) end
-    tab: tuple = (195.0, 212.0, 8.0, 20.0),  # case X free end, X root, Y0, Y1
+    tab: tuple = (195.0, 213.0, 8.0, 20.0),  # case X free end, X root, Y0, Y1 (body and rib cut away to the root)
     slit: float = 0.8,
     tooth: tuple = (197.2, 199.6), tooth_reach: float = 1.0, tooth_flat: float = 1.2,
     tab_thin: float = 0.8,            # taken off the tab's pan side, from its free end to the body
@@ -113,7 +132,7 @@ def build(
         extrude(body_sk, rib_h) - extrude(RectangleRounded(bX1 - bX0 - 2 * rib_w, 2 * (bh - rib_w), 0.5), rib_h))
     for cX in cross_rib_X:
         ribs += Pos(x(cX), 0, top) * Box(rib_w, 2 * bh - rib_w, rib_h, align=AC)
-    keep = [(usbc_X, usbc_nut_d / 2)]
+    keep = [(usbc_X, usbc_nut_d / 2 + usbc_clear - tool_clear)]
     keep += [(eth_X + s * eth_pitch / 2, washer_d / 2) for s in (-1, 1)]
     keep += [(xt60_X + s * xt60_pitch / 2, washer_d / 2) for s in (-1, 1)]
     for kX, r in (keep if jacks else []):
@@ -151,7 +170,9 @@ def build(
         # Thin the tab on the pan side, from its free end to the body (its root).
         zt = lip_t - tab_thin
         if tab_thin > 0:
-            part -= _box(oX0 - 1, bX0, tY0, tY1, zt, lip_t)
+            part -= _box(oX0 - 1, tX1, tY0, tY1, zt, lip_t)
+        # Free the tab to its root: no body or rib over it (the rib ring opens to a C).
+        part -= _box(bX0 - 0.1, tX1, tY0 - slit, tY1 + slit, zt, lip_t + pan_t + rib_h + 1)
         xe = x(tX0)
         if scoop > 0:
             part -= _xz_prism([(xe, zt), (xe - scoop, zt), (xe, zt - scoop)], tY0 - 0.1, tY1 + 0.1)
@@ -180,7 +201,9 @@ def build(
         vent_to_edge_rib=round(inner - (vent_Y0 + vent[1]), 2),
         hook_gap_vs_pan=round(hook_gap - pan_t, 2),
         tab_root_strain_pct=round(100 * 3 * (lip_t - tab_thin) * tooth_reach
-                                  / (2 * (body[0] - (tooth[0] + tooth[1]) / 2) ** 2), 2) if fastening == "slide" else None,
+                                  / (2 * (tab[1] - (tooth[0] + tooth[1]) / 2) ** 2), 2) if fastening == "slide" else None,
+        rib_behind_hooks_min=round(min(_rib_behind(part, X0 - hX, bh, rib_w, hook_w, top, rib_h) for hX in hook_X), 2)
+        if fastening == "slide" else None,
     )
     return part
 
@@ -188,7 +211,7 @@ def build(
 # --- Fit check in the case (case frame X, Y, Z; ghosts are estimates) -------------
 PI_END_X = 202.5            # Pi PCB end at the USB/Ethernet end; jacks overhang ~2
 INSERT_TOP_Z = 19.1
-PI_FLOOR = 11.11            # ticker_pi_seam_mount default (solder legs 2.5 est.)
+PI_FLOOR = 12.0             # worst case: ticker_pi_seam_mount with solder legs 3.4 (11.2 at 2.5)
 
 
 def _case(part, dX=0.0):
@@ -202,17 +225,17 @@ def _cbox(X0_, X1, Y0, Y1, Z0, Z1):
 def ghosts():
     pcb_top = INSERT_TOP_Z + PI_FLOOR + 1.4
     return {
-        "Pi USB jacks": _cbox(181.0, PI_END_X + 2.0, -25.5, 5.5, pcb_top, pcb_top + 16.0),
-        "Pi Ethernet jack": _cbox(181.0, PI_END_X + 2.0, 9.75, 25.75, pcb_top, pcb_top + 13.5),
-        "plug in the Pi's Ethernet": _cbox(PI_END_X + 2.0, 242.0, 11.9, 23.6, pcb_top + 1.0, pcb_top + 14.5),
+        "Pi USB jacks": _cbox(181.0, PI_END_X + 2.8, -25.5, 5.5, pcb_top, pcb_top + 16.0),
+        "Pi Ethernet jack": _cbox(181.0, PI_END_X + 2.8, 9.75, 25.75, pcb_top, pcb_top + 13.5),
+        "plug in the Pi's Ethernet": _cbox(PI_END_X + 2.8, 242.0, 11.9, 23.6, pcb_top + 1.0, pcb_top + 14.5),
         "panel 2 power plug": _cbox(228.5, 242.5, -10.8, 11.2, INSERT_TOP_Z - 3, INSERT_TOP_Z + 8.0),
         "spring frame (shifted 1.2)": (
             _cbox(-7.5, 487.5, 30.1 - 1.2, 47.1, 58.5, 61.7) + _cbox(-7.5, 487.5, -47.1, -30.1 - 1.2, 58.5, 61.7)),
     }
 
 
-def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=267.25, xt60_X=308.0, Y=-10.0,
-                usbc_nut=(29.5, 3.0), usbc_body=(22.0, 15.0), eth_body=(22.0, 18.0, 25.0),
+def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=308.0, xt60_X=267.25, Y=-8.0,
+                usbc_nut=(29.5, 3.0), usbc_body=(22.0, 30.0), eth_body=(20.0, 18.0, 25.0),
                 xt60_body=(16.0, 10.0, 20.0)):
     """Behind the plate (inside the case), estimates: nut and barrel, Ethernet body, XT60 with cups."""
     zi = FACE_Z - 3.6
@@ -227,7 +250,7 @@ def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=267.25, xt60_X=308.0, Y=-10.0,
     }
 
 
-def fit_check(slide: float = 11.0, **jack_kw):
+def fit_check(slide: float = 7.0, **jack_kw):
     """Interference volumes (mm3) at every mm of the slide, and what passes the opening."""
     part = build()
     g = ghosts()
