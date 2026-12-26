@@ -216,10 +216,10 @@ def build(
 
 # --- Fit check in the case (case frame X, Y, Z; ghosts are estimates) -------------
 PI_END_X = 202.5            # Pi PCB end at the USB/Ethernet end; jacks overhang ~2
-INSERT_TOP_Z = 19.1         # at the nominal stack (3.0 acrylic + 14.5 panel); + d for a deeper one
-STACK_D = (0.0, 2.2)        # how much deeper the measured stack may be (shell spec, Dec 26)
+INSERT_TOP_Z = 19.2         # 1.6 face + 3.0 acrylic + 14.6 panel [M]; + d for a deeper stack
+STACK_D = (0.0, 2.1)        # the shell's 2.2 deeper, less the panel's measured 0.1 (the acrylic is still open)
 FRAME_Z = (59.5, 62.68)     # spring frame in use (the hatch goes on after the press is released)
-PI_FLOOR = 12.2             # worst case: ticker_pi_seam_mount with solder legs 3.4 (11.2 at 2.5)
+PI_FLOOR = 10.6             # ticker_pi_seam_mount with the measured solder legs (1.79)
 
 
 def _case(part, dX=0.0):

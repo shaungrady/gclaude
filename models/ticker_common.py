@@ -44,7 +44,7 @@ END_X = 17.5               # seam holes 35.0 apart, centered in the possible ran
                            # hole cover 32.0 to 38.0. Re-measure with both panels face down, flat.
 MID_TOP_X = 90.22 + 1.27   # [M] middle insert, top row, from the left end (seen from back): 91.49
 MID_BOT_X = 65.42 + 1.27   # [M] middle insert, bottom row: 66.69 (owner: mirrored; frame ~158 long)
-PANEL_T = 14.5             # [W] LED face to back frame plane
+PANEL_T = 14.6             # [M] Dec 26: LED face to back frame plane (Waveshare drawing 14.5)
 M3_HEAD_D = 6.9           # ISO 7380-2 M3 flanged button head (a plain button head on a slot
                            # bears on only ~6 mm2 of PETG and crushes it); a 7 mm washer is the same
 SHELF_ABOVE = 15.0        # the shell's rail shelves above the insert tops (M3 x 15 standoffs, Dec 24)
@@ -65,7 +65,7 @@ HUB_IN = (39.4, 38.7, 12.0, 34.0)
 HUB_OUT = (120.4, 38.7, 12.0, 34.0)
 POWER = (75.5, 39.6, 14.0, 22.0)
 PLUG_ABOVE = 7.61          # [M] Dec 24: 6.75 over a 0.86 card laid across the insert tops (G)
-PLUG_CLEAR = 1.0          # Pi solder legs to the plug tops
+PLUG_CLEAR = 1.2          # Pi solder legs to the plug tops: 1.0 plus 0.2 because the legs read "about" 1.79
 # Small round features near the ends of the back frame, maybe alignment pins [P].
 PINS = [(6.5, 24.5), (153.5, 55.5)]
 PIN_D, PIN_H = 2.8, 3.0   # [P] from the size drawing's side view: MEASURE
@@ -75,7 +75,7 @@ BOSSES = [(x, y) for x in (6.4, 44.3, 79.5, 115.7, 153.4) for y in (6.5, 73.5)] 
 # --- Raspberry Pi 4 + Adafruit RGB Matrix Bonnet #3211 --------------------------
 PI_L, PI_W, PI_PCB = 85.0, 56.0, 1.4          # [R]
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]  # [R] from SD end / USB-C edge
-PI_UNDER = 2.5             # [E] through-hole pins and SD socket below the Pi's PCB
+PI_UNDER = 1.79            # [M] Dec 26: soldered pins below the Pi's PCB, "about 1.79"
 HEATSINK_TOP = 1.5 + 3.3     # [E] SoC + Adafruit #3084 (13 x 13 x 3.3) above the Pi PCB; under the Bonnet
 GPIO_STACK = 11.0          # [E] Pi PCB top to Bonnet PCB bottom (2.5 header base + 8.5 socket)
 BONNET_L, BONNET_W, BONNET_PCB = 65.0, 30.66, 1.6   # [B]

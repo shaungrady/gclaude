@@ -13,7 +13,7 @@ under the Pi's USB-C port for the plug. Zip-tie windows through the fins hold th
 power leads, the USB-C and Ethernet extensions, and the Bonnet's ribbon.
 
 The bands are 3 mm thick everywhere: under the Pi they must clear its bottom-side
-solder legs (Ethernet, USB, GPIO; ~2.5 mm). The middle inserts of all panels stay
+solder legs (Ethernet, USB, GPIO; about 1.79 mm, measured). The middle inserts of all panels stay
 free for the shell's retention rails.
 
 The Pi lies with its SD end toward panel 1, Ethernet and USB toward panel 2, and the
@@ -47,8 +47,10 @@ on the Pi's solder side helps where the ribbon passes under it. M2.5 into the ta
 (a printed thread strips; the joint needs no preload). Re-snug the M3s once after the
 first warm day.
 
-Waits on the Pi's solder-leg height (the tallest thing under the board at each end,
-legs or SD socket): the floor is legs + 7.61 + 1.0, rounded up to 0.2.
+Pi floor 10.6 (Dec 26): the soldered pins stick out about 1.79 below the board (M), the
+mated ribbon plugs stand 7.61 above the insert tops (M), plus 1.2 between them (1.0 and
+0.2 for the "about"), rounded up to 0.2. If the pins at the USB and Ethernet end run
+longer than about 2.0, raise pi_floor by the difference.
 """
 from __future__ import annotations
 
