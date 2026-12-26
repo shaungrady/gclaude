@@ -22,7 +22,7 @@ the full lip and a 2.0 tooth would be about 6%, past PETG's yield). The 0.8 gap 
 the thinned end is where a fingernail goes. "none" is the plate alone.
 
 Frame: x = 263.5 - X (the case's X along the bar seen from the back), y = Y (up from
-the window center), z = 65.3 - Z (into the case from the hatch face). The "bottom"
+the window center), z = 66.28 - Z (into the case from the hatch face; the pan 1.0 deeper since Dec 26). The "bottom"
 render shows the hatch as seen from behind the case. Print orientation: as modeled,
 outer face down on the textured sheet (z = 0), ribs up. The hooks are 2 mm flat
 overhangs (gap and hook on layer lines at 0.2 mm): slice with --set
@@ -31,7 +31,8 @@ so their first loops get full fan. The tie windows bridge 4 mm.
 
 `python models/panochron_port_hatch.py` also runs fit_check(): the hatch and its jack
 bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
-pan's opening, at every millimeter of the slide.
+pan's opening, at every millimeter of the slide, for a panel and acrylic stack at the
+nominal 17.5 and 2.2 deeper (the Pi and the plug ride on the panels).
 
 Jacks (Dec 26 review): USB-C 226.5, XT60 267.25, Ethernet 308, all on Y -8. The
 Ethernet sits farthest from the Pi so the cable from the Pi's jack can bend gently; on
@@ -53,7 +54,7 @@ from build123d import (Align, Box, Cylinder, Plane, Polygon, Pos, RectangleRound
 
 AC = (Align.CENTER, Align.CENTER, Align.MIN)
 X0 = 263.5          # case X of the outline's center
-FACE_Z = 65.3       # case Z of the hatch's outer face
+FACE_Z = 66.28      # case Z of the hatch's outer face (back pan outside 64.28 + the 2.0 lip)
 DERIVED: dict = {}
 
 
@@ -215,7 +216,9 @@ def build(
 
 # --- Fit check in the case (case frame X, Y, Z; ghosts are estimates) -------------
 PI_END_X = 202.5            # Pi PCB end at the USB/Ethernet end; jacks overhang ~2
-INSERT_TOP_Z = 19.1
+INSERT_TOP_Z = 19.1         # at the nominal stack (3.0 acrylic + 14.5 panel); + d for a deeper one
+STACK_D = (0.0, 2.2)        # how much deeper the measured stack may be (shell spec, Dec 26)
+FRAME_Z = (59.5, 62.68)     # spring frame in use (the hatch goes on after the press is released)
 PI_FLOOR = 12.2             # worst case: ticker_pi_seam_mount with solder legs 3.4 (11.2 at 2.5)
 
 
@@ -227,15 +230,15 @@ def _cbox(X0_, X1, Y0, Y1, Z0, Z1):
     return Pos(X0_, Y0, Z0) * Box(X1 - X0_, Y1 - Y0, Z1 - Z0, align=(Align.MIN,) * 3)
 
 
-def ghosts():
-    pcb_top = INSERT_TOP_Z + PI_FLOOR + 1.4
+def ghosts(d=0.0):
+    pcb_top = INSERT_TOP_Z + d + PI_FLOOR + 1.4
     return {
         "Pi USB jacks": _cbox(181.0, PI_END_X + 2.8, -25.5, 5.5, pcb_top, pcb_top + 16.0),
         "Pi Ethernet jack": _cbox(181.0, PI_END_X + 2.8, 9.75, 25.75, pcb_top, pcb_top + 13.5),
         "plug in the Pi's Ethernet": _cbox(PI_END_X + 2.8, 242.0, 11.9, 23.6, pcb_top + 1.0, pcb_top + 14.5),
-        "panel 2 power plug": _cbox(228.5, 242.5, -10.8, 11.2, INSERT_TOP_Z - 3, INSERT_TOP_Z + 8.0),
+        "panel 2 power plug": _cbox(228.5, 242.5, -10.8, 11.2, INSERT_TOP_Z + d - 3, INSERT_TOP_Z + d + 8.0),
         "spring frame (shifted 1.2)": (
-            _cbox(-7.5, 487.5, 30.6 - 1.2, 47.1, 58.5, 61.7) + _cbox(-7.5, 487.5, -47.1, -30.6 - 1.2, 58.5, 61.7)),
+            _cbox(-7.5, 487.5, 30.6 - 1.2, 47.1, *FRAME_Z) + _cbox(-7.5, 487.5, -47.1, -30.6 - 1.2, *FRAME_Z)),
     }
 
 
@@ -258,27 +261,38 @@ def jack_bodies(dX=0.0, usbc_X=226.5, eth_X=308.0, xt60_X=267.25, Y=-8.0,
 def fit_check(slide: float = 8.0, **jack_kw):
     """Interference volumes (mm3) at every mm of the slide, and what passes the opening."""
     part = build()
-    g = ghosts()
     hits = {}
-    for i in range(int(slide) + 1):
-        dX = -slide + i
-        items = {"hatch": _case(part, dX), **jack_bodies(dX, **jack_kw)}
-        for a, sa in items.items():
-            for b, sb in g.items():
-                v = (sa & sb).volume
-                if v > 1e-3:
-                    hits.setdefault((a, b), []).append((dX, round(v, 1)))
+    for d in STACK_D:
+        g = ghosts(d)
+        for i in range(int(slide) + 1):
+            dX = -slide + i
+            items = {"hatch": _case(part, dX), **jack_bodies(dX, **jack_kw)}
+            for a, sa in items.items():
+                for b, sb in g.items():
+                    v = (sa & sb).volume
+                    if v > 1e-3:
+                        hits.setdefault((a, b), []).append((d, dX, round(v, 1)))
     passes = {}
     for k, s in jack_bodies(-slide, **jack_kw).items():
         bb = s.bounding_box()
         passes[k] = dict(left=round(bb.min.X - 197.0, 2), right=round(330.0 - bb.max.X, 2),
                          y=round(26.0 - max(abs(bb.min.Y), abs(bb.max.Y)), 2))
     near = {}
-    for k, s in jack_bodies(0.0, **jack_kw).items():
-        for b, sb in g.items():
-            d = s.distance_to(sb)
-            if d < 5:
-                near[(k, b)] = round(d, 2)
+    for d in STACK_D:
+        g = ghosts(d)
+        for k, s in {"hatch": _case(part), **jack_bodies(0.0, **jack_kw)}.items():
+            for b, sb in g.items():
+                gap = s.distance_to(sb)
+                if gap < 5:
+                    near[(d, k, b)] = round(gap, 2)
+    # drop-in: the closest each jack body comes to the Pi's jacks while hanging 8 mm left
+    drop = {}
+    for d in STACK_D:
+        g = ghosts(d)
+        for k, s in jack_bodies(-slide, **jack_kw).items():
+            for b in ("Pi USB jacks", "Pi Ethernet jack", "panel 2 power plug"):
+                drop[(d, k, b)] = round(s.distance_to(g[b]), 2)
+    near["drop-in, under 5"] = {k: v for k, v in drop.items() if v < 5}
     return hits, passes, near
 
 
