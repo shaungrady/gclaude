@@ -60,7 +60,8 @@ def build(
     ribbon_y: tuple = (25.0, 53.0),  # tunnel span; 45-degree ramps up to the top at each end
                                      # (open over 5.5 mm), roof between; the ribbon (20.3 wide) crosses at y ~29..49
     ribbon_web_w: float = 10.0, # web width along the tunnel (clear of the end pins at y ~24.5, 55.5)
-    boss_pocket: float = 1.0,   # pocket in the web's underside over the frames' mid-height end bosses
+    boss_pocket: float = 0.0,   # pocket in the web's underside over the end bosses; off (Dec 27 audit): its
+                                # ceiling printed as unanchored lines and it didn't clear a 9 mm boss anyway
     boss_y: tuple = (34.5, 46.5),   # (9 mm bosses at y ~40.5 [P]), so a proud boss can't rock it
 ):
     A = (Align.MIN, Align.MIN, Align.MIN)

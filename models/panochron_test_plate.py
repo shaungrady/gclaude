@@ -8,7 +8,9 @@ is not here: print the real one (ticker_seam_bracket), which checks both seams' 
 1  Hatch latch: the real hatch's left end to case X 245 (panochron_port_hatch as of the
    Dec 26 review), with the USB-C hole and nut notch beside the bottom hook, one hook
    pair (6 wide, 3 out, 2.0 gap), the spring tab freed to its root at X 213 with its
-   grip grooves, and a rib closing the cut.
+   grip grooves, and a rib closing the cut. The top hook ("L") is the hatch's land
+   shape (flat 1.2 bearing face, then 45 degrees up to the tip); the bottom one ("W") is
+   the wedge option, bearing on the pan's edge. Both print without a hanging ledge.
 2  Trial frame for 1: the pan's opening left end (X 197, Y +-26), one hook notch pair
    (X 208..216, to |Y| 29), and the closed stop (opening to X 246, 1.0 past the
    piece's end), 1.8 thick (the coated 1.6 sheet is about 1.7 to 1.86; the print is
@@ -62,12 +64,14 @@ def _flat(part, x0, y0):
 def latch_pieces(cut_X=245.0, frame_t=1.8, frame=(180.0, 255.0, 40.0), opening=(197.0, 246.0, 26.0),
                  notch=((208.0, 216.0),), notch_reach=29.0):
     x = lambda X: HATCH.X0 - X  # noqa: E731
-    full = HATCH.build(jacks=True)
+    full = HATCH.build(jacks=True, hook_style=("wedge", "land"))   # one of each, marked W and L
     piece = full & HATCH._box(191.0, cut_X, -32, 32, 0, 20)
     bh = 25.5
     top = 2.0 + 1.6
     piece += HATCH._box(242.2, cut_X, -bh, bh, top, top + 6.0)
     piece += label("1", x(227.0), 11.0, top)
+    piece += label("L", x(238.0), 16.0, top, size=5.0)     # the hatch's hook (top edge)
+    piece += label("W", x(238.0), -22.0, top, size=5.0)    # the wedge option (bottom edge)
     fX0, fX1, fh = frame
     pan = Pos(x((fX0 + fX1) / 2), 0, 0) * extrude(RectangleRounded(fX1 - fX0, 2 * fh, 3.0), frame_t)
     o0, o1, oh = opening

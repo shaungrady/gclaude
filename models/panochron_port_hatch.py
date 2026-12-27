@@ -17,21 +17,21 @@ slides right and the hooks run under the pan; they carry the cable pulls. A spri
 cut from the lip by a U-slit drops its tooth into the opening's left end and only
 stops it sliding back; lift the tab's end to open. The tab is thinned to 1.2 on the
 pan side (0.8 off the 2.0 lip) and its tooth reaches 1.0 past the pan's outer face, so
-riding over the pan bends it about 1.8% at its root (X 208.5, where the body starts;
+riding over the pan bends it about 0.9% at its root (X 213, filled 1.0 at 45 degrees;
 the full lip and a 2.0 tooth would be about 6%, past PETG's yield). The 0.8 gap under
 the thinned end is where a fingernail goes. "none" is the plate alone.
 
 Frame: x = 263.5 - X (the case's X along the bar seen from the back), y = Y (up from
 the window center), z = 66.28 - Z (into the case from the hatch face; the pan 1.0 deeper since Dec 26). The "bottom"
 render shows the hatch as seen from behind the case. Print orientation: as modeled,
-outer face down on the textured sheet (z = 0), ribs up. Each hook's underside is a
-flat ledge 3 out from the body wall and 6 wide, over its 2.0 gap (gap and hook on layer
-lines at 0.2 mm): the one unsupported overhang, and it can't have support (the pan runs
-in that gap). Slice with --set enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100
---set overhang_fan_speed_1=80 --set extra_perimeters_on_overhangs=1, so the ledge prints
-as loops anchored to the wall at full fan instead of bridge infill hanging from one side.
-Expect some droop at the tips; check the gap with 1.6/1.8/2.0 feelers, and if the pan
-binds, set hook_gap 2.2. The tie windows bridge 4 mm (both ends anchored).
+outer face down on the textured sheet (z = 0), ribs up. The hooks can't have support
+(the pan runs in their 2.0 gap), so by default ("land") each underside is flat for 1.2
+from the body wall, the face the pan bears on, then slopes up at 45 degrees to the tip
+3.0 out: about 1.3 of hanging edge instead of the old 3.0 ledge, which the G-code printed
+as loops over air and would droop into the gap. "wedge" has no hanging edge at all and
+bears on the pan's cut edge instead. Slice with --set enable_dynamic_fan_speeds=1 --set
+overhang_fan_speed_0=100 --set overhang_fan_speed_1=80 --set extra_perimeters_on_overhangs=1
+(and printer_model=MK3 for his MK3). The tie windows bridge 3.6 (both ends anchored).
 
 `python models/panochron_port_hatch.py` also runs fit_check(): the hatch and its jack
 bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
@@ -117,6 +117,12 @@ def build(
     hook_t: float = 2.0,
     hook_gap: float = 2.0,            # lip to hook: the pan (1.6) plus powder coat and play; on a layer line
     hook_lead: float = 0.6,           # 45-degree lead-in under each hook's leading (right) end
+    hook_style="land",                # "land": flat 1.2 bearing face, then a 45-degree slope up to the
+                                      # tip (prints without a hanging ledge); "wedge": no flat, a 45-degree
+                                      # underside that bears on the pan's edge; "flat": the old 3 mm ledge.
+                                      # Or a pair (bottom, top) for the test plate.
+    hook_land: float = 1.2, hook_top: float = 3.4, wedge_drop: float = 0.5,
+    root_chamfer: float = 1.0,        # 45-degree fill in the inside corner at the tab's root
     tab: tuple = (195.0, 213.0, 8.0, 20.0),  # case X free end, X root, Y0, Y1 (body and rib cut away to the root)
     slit: float = 0.8,
     tooth: tuple = (197.2, 199.6), tooth_reach: float = 1.0, tooth_flat: float = 1.2,
@@ -161,10 +167,28 @@ def build(
 
     if fastening == "slide":
         z0 = lip_t + hook_gap
+        styles = (hook_style, hook_style) if isinstance(hook_style, str) else tuple(hook_style)
         for hX in hook_X:
             for s in (-1, 1):
                 y0, y1 = sorted((s * bh, s * (bh + hook_out)))
-                hook = _box(hX - hook_w / 2, hX + hook_w / 2, y0, y1, z0, z0 + hook_t)
+                style = styles[0 if s < 0 else 1]
+                if style == "flat":
+                    hook = _box(hX - hook_w / 2, hX + hook_w / 2, y0, y1, z0, z0 + hook_t)
+                else:
+                    # (|y|, z) section from inside the body wall out to the tip
+                    if style == "land":
+                        prof = [(bh - 0.6, z0), (bh + hook_land, z0), (bh + hook_out, z0 + hook_out - hook_land),
+                                (bh + hook_out, z0 + hook_top), (bh - 0.6, z0 + hook_top)]
+                    elif style == "wedge":   # 2.0 gap at the pan's edge (|Y| 26), rising 45 degrees outward
+                        zr = z0 - wedge_drop
+                        prof = [(bh - 0.6, zr - 0.6), (bh + hook_out, zr + hook_out),
+                                (bh + hook_out, z0 + hook_top), (bh - 0.6, z0 + hook_top)]
+                    else:
+                        raise ValueError(style)
+                    xa, xb = sorted((x(hX - hook_w / 2), x(hX + hook_w / 2)))
+                    hook = extrude(Plane.YZ * Polygon(*[(s * yy, zz) for yy, zz in prof], align=None),
+                                   amount=xb - xa)
+                    hook = Pos(xa - hook.bounding_box().min.X, 0, 0) * hook   # the winding sets its side
                 xl = x(hX + hook_w / 2)    # leading (right) end
                 hook -= _xz_prism([(xl, z0), (xl + hook_lead, z0), (xl, z0 + hook_lead)], y0 - 0.1, y1 + 0.1)
                 part += hook
@@ -181,6 +205,9 @@ def build(
         part -= _box(bX0 - 0.1, tX1, tY0 - slit, tY1 + slit, zt, lip_t + pan_t + rib_h + 1)
         for gX in grip:
             part -= _box(gX - grip_w / 2, gX + grip_w / 2, tY0, tY1, 0, grip_d)
+        if root_chamfer > 0:   # the bending tab's tension side meets the body here: no sharp corner
+            xr = x(tX1)
+            part += _xz_prism([(xr, zt), (xr + root_chamfer, zt), (xr, zt + root_chamfer)], tY0, tY1)
         xe = x(tX0)
         if scoop > 0:
             part -= _xz_prism([(xe, zt), (xe - scoop, zt), (xe, zt - scoop)], tY0 - 0.1, tY1 + 0.1)

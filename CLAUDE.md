@@ -36,6 +36,7 @@ Notes:
 
 The bundled profiles are Prusa's stock presets (2 perimeters, 15% infill), tuned for looks.
 For load-bearing parts pass `--set perimeters=4 --set fill_density=40%` (or more) to slice.py; perimeters add more strength than infill.
+The owner's printer is an MK3 (not MK3S): add `--set printer_model=MK3` so the G-code's model check matches.
 Profiles: `mk3s_pla_0.15mm.ini` (detail), `mk3s_pla_0.20mm.ini` (default), `mk3s_pla_0.30mm.ini` (draft),
 `mk3s_petg_0.20mm.ini` (Prusament PETG, 0.20mm QUALITY; pass it with `--profile`).
 Regenerate or add filaments with `tools/flatten_profile.py` against `/usr/share/PrusaSlicer/profiles/PrusaResearch.ini`.

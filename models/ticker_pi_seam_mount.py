@@ -88,6 +88,7 @@ def build(
     bottom_chamfer: float = 0.4,
     gpio_side: str = "tap",      # GPIO-side Pi holes: "tap" (brass M-F standoff studs), "screw_up" or "insert"
     lead_in: float = 0.4,        # 45-degree chamfer at the top of each tapped pilot
+    post_foot: float = 0.6,      # 45-degree foot around each post's base (keeps 0.9 to an M3 head)
     up_hole_d: float = 2.9,      # M2.5 clearance through the column
     cbore_d: float = 5.6,        # counterbore for an M2.5 pan head (ISO 7045: 5.0 x 1.75)
     cbore_h: float = 2.2,
@@ -151,6 +152,8 @@ def build(
     for hx in hole_xs:
         for hy in hole_ys:
             part += Pos(hx, hy, plate_t) * Cylinder(standoff_d / 2, standoff_h, align=AC)
+            if post_foot > 0:   # 45-degree foot: no sharp corner where a plug's push bends the post
+                part += Pos(hx, hy, plate_t) * Cone(standoff_d / 2 + post_foot, standoff_d / 2, post_foot, align=AC)
     for hx in hole_xs:
         for hy in hole_ys:
             mode = gpio_side if hy == hole_ys[1] else standoff
