@@ -8,7 +8,7 @@ through the opening, 0.5 clear of the cut edge each side (coat and laser toleran
 corners: long walls 2.0 and end walls 3.0 thick, 8 deep. The border's opening is X +-62.8,
 Y +-23.5. Each long wall has a groove, only where a door hook travels, whose top is a 45 degree
 slope 0.3 above the hook's (it takes the hook's pull), and a notch the hook drops through. The
-border's face has a slot over each long wall (|Y| 25.6 to 27.2, 1.0 deep) for the door's tongue,
+border's face has a slot over each long wall (|Y| 25.6 to 27.5, 1.4 deep) for the door's tongue,
 7 longer than it for the slide and hidden under the lip. Each end wall has two
 pockets on its outer face with a 45 degree V floor (a pointed roof in print) for the inner
 frame's teeth, relieved at the V's point.
@@ -22,20 +22,20 @@ seat (the frame is drawn V_DROP above that). PETG relaxes, so measure the coated
 comes and print this part with --set pan_t=<T> for 0.6 of press. The ring's face is 0.45 off the metal at T 1.95:
 the springs' stop, and the hard stop for a pull.
 
-Lip door (part="door"): a 2.0 lip lying on the border (its face 4.4 out from the pan) over a
+Lip door (part="door"): a 2.0 lip (X +-66, Y +-28) lying on the border (its face 4.4 out from the pan) over a
 1.6 body in the border's opening, so each jack takes a 3.6 panel as on the hatch. Six hooks
 (5 wide, 45 degree wedge noses on 2.4 legs) drop through the notches with the door 7 left of
 closed, then it slides right 7 and the hooks run in the grooves; they take every pull, and the
-lip on the border takes every push. A tongue under the lip on each side (1.2 x 0.8, |Y| 25.8 to
-27.0) runs in the border's slot and ties the two long walls to the door, so a hook's 45 degree
+lip on the border takes every push. A tongue under the lip on each side (1.6 x 1.2, |Y| 25.7 to
+27.3) runs in the border's slot and ties the two long walls to the door, so a hook's 45 degree
 pull can't spread the walls apart (a hard pull on the middle pair could, without them); it also
-holds the door's Y play to 0.2. A spring tab cut from the lip at the left end (21 long,
+holds the door's Y play to 0.1 outward per side. A spring tab cut from the lip at the left end (21 long,
 1.2 thick) drops a 1.0 tooth into the gap the slide leaves at the border's left edge and only
 stops it sliding back. Open: lift the tab with a fingernail, slide left 7, lift off.
 Jacks (provisional until measured): USB-C X 226.5, XT60 267.25, Ethernet 308, all on Y -8
 (case X), as the hatch; six vents 5 x 13.7 at case X 232..312. The left hook pair sits at case
 X 215.5, 0.6 clear of the USB-C nut (29.5 estimated); the bottom rib has a zip-tie window
-(3.5 x 1.6) at case X 267 for the XT60 leads, and is cut away round the USB-C nut.
+(3.5 x 1.6) at case X 262.75 for the XT60 leads, and is cut away round the USB-C nut.
 
 Build: the outer frame goes face down on the bench, the pan inside up over its sleeve, and the
 inner frame presses on from inside until all four fingers click (check each tooth sits in its
@@ -47,7 +47,7 @@ until the tab clicks.
 
 Frame: local x = case X - 263.5, y = case Y, z = case Z - 64.28 (0 at the pan's outer face, out
 of the case positive). Print orientation (part="print"): outer frame and door face down, inner
-frame back face down; no supports (the border slots' roofs are 1.6 bridges). Slice with --set perimeters=4 --set fill_density=40% --set
+frame back face down; no supports (the border slots' roofs are 1.9 bridges). Slice with --set perimeters=4 --set fill_density=40% --set
 enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100 --set overhang_fan_speed_1=80 --set
 overhang_fan_speed_2=50 --set extra_perimeters_on_overhangs=1 --set printer_model=MK3.
 `python models/panochron_port_frame.py` runs fit_check().
@@ -89,7 +89,7 @@ SPR = dict(x0=66.8, w=3.0, t=1.4, free=14.4, root=27.0, slot=0.6)
 BUMP_TOP = BACK + 5.8      # on a 0.2 layer line
 # door
 S = 7.0                    # slide
-LIP = (66.0, 27.5)         # lip half sizes
+LIP = (66.0, 28.0)         # lip half sizes
 BODY_T = 1.6
 BODY_Y = YW - 0.3
 BODY_X = (-EB + S + 0.3, EB - 0.3)
@@ -99,9 +99,9 @@ HOOK_W = 5.0
 NOTCH = 6.0
 ZT = -1.9                  # hook nose top at its leg
 TAB = (-LIP[0], -45.0, 7.0, 19.0)    # x free end, x root, y0, y1
-TONGUE = (-56.0, 60.0, 25.8, 27.0, 0.8)  # under the lip, closed: x0, x1, |y| 0, |y| 1, depth
-SLOT_C = 0.2                            # the border slot's clearance round the tongue
-TIE = (267.0 - X0, 3.5, 1.6)            # XT60 leads' tie window in the bottom rib: x, width, height
+TONGUE = (-56.0, 60.0, 25.7, 27.3, 1.2)  # under the lip, closed: x0, x1, |y| 0, |y| 1, depth
+SLOT = (25.6, 27.5, 1.4, 0.2)            # border slot: |y| 0, |y| 1 (0.1 gap inside, 0.2 out), depth, x clearance
+TIE = (262.75 - X0, 3.5, 1.6)           # XT60 leads' tie window in the bottom rib: x, width, height
 JACK_Y = -8.0
 USBC = (226.5 - X0, 22.2, 29.5)       # x, hole, nut
 XT60 = (267.25 - X0, (16.0, 10.0), 28.0, 2.9)
@@ -168,8 +168,9 @@ def outer_frame():
             f -= prism_x(groove_profile(s), hx - S - 1.0, hx + HOOK_W + 1.0)
             n0 = hx - S - 0.5
             f -= box(n0, n0 + NOTCH, s * (YW - 0.01), s * (YW + 1.2), ZT - 1.3, BT + 1)
-        t0, t1, ty0, ty1, td = TONGUE
-        f -= box(t0 - S - SLOT_C, t1 + SLOT_C, s * (ty0 - SLOT_C), s * (ty1 + SLOT_C), BT - td - SLOT_C, BT + 1)
+        t0, t1 = TONGUE[:2]
+        sy0, sy1, sd, sc = SLOT
+        f -= box(t0 - S - sc, t1 + sc, s * sy0, s * sy1, BT - sd, BT + 1)
     for s in (-1, 1):
         for yc in (TOOTH_YC, -TOOTH_YC):
             x0, x1 = (SX - REACH, SX + 0.2) if s > 0 else (-SX - 0.2, -(SX - REACH))
