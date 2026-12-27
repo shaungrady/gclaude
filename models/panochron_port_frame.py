@@ -319,7 +319,8 @@ def to_case(part, dz=0.0):
 
 def fit_check():
     """Interference (mm3) and gaps against the electronics, from panochron_port_hatch's ghosts plus
-    panel 2's HUB75 plugs and the Wago zone; jack bodies are estimates (XT60 with 15 of heat shrink,
+    panel 2's HUB75 plugs, the Bonnet and its ribbon plug (ticker_common's Pi ghost on the seam mount,
+    in use and at the press stop) and the Wago zone; jack bodies are estimates (XT60 with 15 of heat shrink,
     Ethernet 28 deep)."""
     import panochron_port_hatch as H
     zi = Z0 + BT + 2.0 - 3.6                      # jacks' panel back, case Z
@@ -337,6 +338,9 @@ def fit_check():
         g["HUB_OUT panel 2 plug"] = H._cbox(279.4 - 6, 279.4 + 6, -17.7, 16.3, pt - 3, pt + 7.61)
         g["HUB_IN panel 2 plug"] = H._cbox(198.4 - 6, 198.4 + 6, -17.7, 16.3, pt - 3, pt + 7.61)
         g["Wago zone"] = H._cbox(330, 476, -24, 24, 20, 55 + d)
+        import ticker_common as T
+        pi = T.pi_ghost(H.PI_END_X - T.PI_L, -T.PI_W / 2, pt + H.PI_FLOOR).children
+        bonnet = {"Bonnet": pi[4], "Bonnet ribbon plug": pi[5]}
         items = {"outer frame": to_case(outer_frame()), "inner frame": to_case(inner_frame(dz=-V_DROP)),
                  "door": to_case(door()), **jb()}
         for a, sa in items.items():
@@ -345,6 +349,12 @@ def fit_check():
                 gap = 0.0 if v > 1e-3 else sa.distance_to(sb)
                 if gap < 6:
                     out[(d, a, b)] = ("HIT %.1f mm3" % v) if v > 1e-3 else round(gap, 2)
+        for dz, when in ((0.0, "in use"), (-1.0, "press stop")):    # the press stop brings the pan 1.0 nearer
+            for a in ("outer frame", "inner frame"):
+                sa = Pos(0, 0, dz) * items[a]
+                for b, sb in bonnet.items():
+                    v = (sa & sb).volume
+                    out[(d, a, b + ", " + when)] = ("HIT %.1f mm3" % v) if v > 1e-3 else round(sa.distance_to(sb), 2)
     return out
 
 
