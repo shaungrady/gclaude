@@ -26,6 +26,11 @@ bracket tests more than the template).
 
 Print orientation: as modeled, everything flat on the bed; piece 1 outer face down.
 Labels are raised 0.6 on top faces that don't bear on anything.
+
+Slice as the hatch says (its docstring): the latch piece's two hooks are the plate's only
+unsupported overhang, flat 3 mm ledges over the 2.0 gap; extra_perimeters_on_overhangs=1
+prints them as anchored loops. Everything else down-facing is a bridge anchored at both
+ends: the grip grooves (0.8).
 """
 from __future__ import annotations
 

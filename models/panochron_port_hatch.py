@@ -24,10 +24,14 @@ the thinned end is where a fingernail goes. "none" is the plate alone.
 Frame: x = 263.5 - X (the case's X along the bar seen from the back), y = Y (up from
 the window center), z = 66.28 - Z (into the case from the hatch face; the pan 1.0 deeper since Dec 26). The "bottom"
 render shows the hatch as seen from behind the case. Print orientation: as modeled,
-outer face down on the textured sheet (z = 0), ribs up. The hooks are 2 mm flat
-overhangs (gap and hook on layer lines at 0.2 mm): slice with --set
-enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100 --set overhang_fan_speed_1=80
-so their first loops get full fan. The tie windows bridge 4 mm.
+outer face down on the textured sheet (z = 0), ribs up. Each hook's underside is a
+flat ledge 3 out from the body wall and 6 wide, over its 2.0 gap (gap and hook on layer
+lines at 0.2 mm): the one unsupported overhang, and it can't have support (the pan runs
+in that gap). Slice with --set enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100
+--set overhang_fan_speed_1=80 --set extra_perimeters_on_overhangs=1, so the ledge prints
+as loops anchored to the wall at full fan instead of bridge infill hanging from one side.
+Expect some droop at the tips; check the gap with 1.6/1.8/2.0 feelers, and if the pan
+binds, set hook_gap 2.2. The tie windows bridge 4 mm (both ends anchored).
 
 `python models/panochron_port_hatch.py` also runs fit_check(): the hatch and its jack
 bodies (estimates) against the Pi, panel 2's power plug, the spring frame and the
