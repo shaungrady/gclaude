@@ -1,38 +1,30 @@
-"""All-in-one test plate for the Panochron's printed parts (Dec 26, after the second review).
+"""All-in-one test plate for the Panochron's printed parts (Dec 27: the lip door and its frame).
 
-One plate of small numbered pieces, each settling something a caliper can't, at the
-real parts' settings (PETG, 4 perimeters, 40%). It includes the port hatch's latch
-test (pieces 1 and 2), so it replaces panochron_hatch_latch_test.py. The seam bracket
-is not here: print the real one (ticker_seam_bracket), which checks both seams' holes.
+One plate of small numbered pieces, each settling something a caliper can't, at the real
+parts' settings (PETG, 4 perimeters, 40%). The seam bracket is not here: print the real one
+(ticker_seam_bracket), which checks both seams' holes.
 
-1  Hatch latch: the real hatch's left end to case X 245 (panochron_port_hatch as of the
-   Dec 26 review), with the USB-C hole and nut notch beside the bottom hook, one hook
-   pair (6 wide, 3 out, 2.0 gap), the spring tab freed to its root at X 213 with its
-   grip grooves, and a rib closing the cut. The top hook ("L") is the hatch's land
-   shape (flat 1.2 bearing face, then 45 degrees up to the tip); the bottom one ("W") is
-   the wedge option, bearing on the pan's edge. Both print without a hanging ledge.
-2  Trial frame for 1: the pan's opening left end (X 197, Y +-26), one hook notch pair
-   (X 208..216, to |Y| 29), and the closed stop (opening to X 246, 1.0 past the
-   piece's end), 1.8 thick (the coated 1.6 sheet is about 1.7 to 1.86; the print is
-   far less stiff than the aluminum).
-3  Solder-leg gauge: 11 fingers 1.4 to 3.4 thick in 0.2 steps, labeled in tenths.
-4  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, and three tapped
-   M2.5 posts (pilots 2.3 / 2.5 / 2.7, labeled, 0.4 lead-ins) at the mount's post height
-   (11.2); and a 1.4 shim with 2.9 holes standing in for the Pi's board. The posts take
-   the M2.5 x 8 screws and the brass M-F standoffs' studs alike.
-jack_strip(), the XT60 and Ethernet cutouts in the real 3.6 panel, is off this plate:
-the Ethernet jack hasn't arrived and the XT60's sizes are estimates. Print it, with its
-ribs, once they're measured. usbc_rings(), jack_frame() and seam_template() are earlier
-pieces, kept but unused (the USB-C jack takes 21.5 to 27 mm holes; the real seam
-bracket tests more than the template).
+1  Outer frame, left end: panochron_port_frame's outer frame cut at local x -36 (case X 227.5):
+   the border's left edge (the door tab's stop), one hook's groove and notch on each long wall,
+   and the end wall with the inner frame's two V pockets.
+2  Pan coupon: the back pan's opening left end (x -66.5, Y +-26, r 2), 1.8 thick, standing in
+   for the coated 0.063 sheet (about 1.62 to 1.95); "2" on its inside face, clear of the
+   springs. The printed sheet is far less stiff than the aluminum.
+3  Inner frame, left end, cut at x -55: both snap fingers with their teeth and two leaf springs.
+   Order: 1 face down on the bench, 2 over its sleeve, push 3 on until both fingers click.
+4  Lip door, left end, cut at x -36, jack holes left out: the lift tab with its tooth and one
+   hook pair, with a rib closing the cut. Drop its hooks through 1's notches, slide right 7
+   until the tab clicks; lift the tab and slide left to free it.
+5  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, and three tapped M2.5
+   posts (pilots 2.3 / 2.5 / 2.7, labeled, 0.4 lead-ins) at the mount's post height (11.2);
+   and a 1.4 shim with 2.9 holes standing in for the Pi's board ("5"). The posts take the
+   M2.5 x 8 screws and the brass M-F standoffs' studs alike.
+Dropped since Dec 26: the hatch latch and its trial frame (the hatch is replaced) and the
+solder-leg gauge (the legs were measured, 1.79). jack_strip(), usbc_rings(), jack_frame(),
+leg_gauge(), latch_pieces() and seam_template() are kept but unused.
 
-Print orientation: as modeled, everything flat on the bed; piece 1 outer face down.
-Labels are raised 0.6 on top faces that don't bear on anything.
-
-Slice as the hatch says (its docstring): the latch piece's two hooks are the plate's only
-unsupported overhang, flat 3 mm ledges over the 2.0 gap; extra_perimeters_on_overhangs=1
-prints them as anchored loops. Everything else down-facing is a bridge anchored at both
-ends: the grip grooves (0.8).
+Print orientation: as modeled, everything flat on the bed; 1 and 4 outer face down, 3 back
+face down. Slice as panochron_port_frame says (its docstring).
 """
 from __future__ import annotations
 
@@ -43,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build123d import (Align, Box, Compound, Cone, Cylinder, FontStyle, Pos, RectangleRounded,  # noqa: E402
                        SlotCenterToCenter, Text, extrude)
 import panochron_port_hatch as HATCH  # noqa: E402
+import panochron_port_frame as PF  # noqa: E402
 import ticker_common as T  # noqa: E402
 
 A = (Align.MIN, Align.MIN, Align.MIN)
@@ -136,7 +129,7 @@ def mount_corner(plate_t=3.0, pi_floor=11.2, post_d=6.0, pilots=(2.3, 2.5, 2.7),
         c -= Pos(px, py, pi_floor - lead_in) * Cone(d / 2, d / 2 + lead_in, lead_in, align=AC)
     for px, d in zip(posts_x, pilots):
         c += label(f"{int(round(d * 10))}", px - 3.8, 9.2, plate_t, size=5.5)
-    c += label("4", 39.0, 2.5, plate_t, size=6.0)
+    c += label("5", 39.0, 2.5, plate_t, size=6.0)
     return c
 
 
@@ -153,7 +146,7 @@ def pcb_shim(t=1.4, holes=(5.5, 14.0, 22.5), hole_d=2.9, w=34.0, h=10.0):
     p = Box(w, h, t, align=A)
     for hx in holes:
         p -= Pos(hx, h / 2, 0) * Cylinder(hole_d / 2, t, align=AC)
-    p += label("4", 27.0, 2.2, t, size=6.0)
+    p += label("5", 27.0, 2.2, t, size=6.0)
     return p
 
 
@@ -173,21 +166,34 @@ def seam_template(t=1.6, strap=(1.0, 14.2), strap_len=50.0, web_w=8.0, screw_d=3
     return p
 
 
+def frame_pieces(cut_x=-36.0, inner_cut=-55.0, pan_t=1.8):
+    """Pieces 1 to 4: the port frame's left end (see the docstring)."""
+    from build123d import Rot
+    keep = PF.box(-80, cut_x, -40, 40, -20, 20)
+    outer = Rot(180, 0, 0) * (PF.outer_frame() & keep)
+    inner = PF.inner_frame() & PF.box(-80, inner_cut, -40, 40, -20, 20)
+    d = PF.door(jacks=False) & keep
+    zb = PF.BT - PF.BODY_T
+    d += PF.box(cut_x - PF.RIB[0], cut_x, -PF.BODY_Y, PF.BODY_Y, zb - PF.RIB[1], zb)
+    door = Rot(180, 0, 0) * d
+    pan = PF.box(-95, cut_x, -40, 40, 0, pan_t)
+    pan -= Pos(-66.5 + 34.0, 0, -1) * extrude(RectangleRounded(68.0, 52.0, 2.0), pan_t + 2)
+    pan += label("2", -90.0, -36.0, pan_t, size=6.0)
+    return outer, pan, inner, door
+
+
 def build(gap: float = 6.0):
-    piece, pan = latch_pieces()
-    gauge = leg_gauge()
+    outer, pan, inner, door = frame_pieces()
     corner = mount_corner()
     shim = pcb_shim()
 
     items = []
     x = 0.0
-    for p in (pan, piece, corner):
+    for p in (pan, outer, inner, door, corner):
         items.append(_flat(p, x, 0))
         x = round(x + p.bounding_box().size.X + gap, 1)
     xc = items[-1].bounding_box().min.X
     items.append(_flat(shim, round(xc, 1), round(items[-1].bounding_box().max.Y + gap, 1)))
-    y2 = round(pan.bounding_box().size.Y + gap, 1)
-    items.append(_flat(gauge, 0, y2))
 
     from build123d import Mesher
     for it in items:
