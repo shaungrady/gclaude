@@ -7,7 +7,9 @@ Outer frame (part="outer"): a 2.4 border on the pan's outside (X +-72.5, Y +-31)
 through the opening, 0.5 clear of the cut edge each side (coat and laser tolerance), r 2.3
 corners: long walls 2.0 and end walls 3.0 thick, 8 deep. The border's opening is X +-62.8,
 Y +-23.5. Each long wall has a groove, only where a door hook travels, whose top is a 45 degree
-slope (it takes the hook's pull), and a notch the hook drops through. Each end wall has two
+slope 0.3 above the hook's (it takes the hook's pull), and a notch the hook drops through. The
+border's face has a slot over each long wall (|Y| 25.6 to 27.2, 1.0 deep) for the door's tongue,
+7 longer than it for the slide and hidden under the lip. Each end wall has two
 pockets on its outer face with a 45 degree V floor (a pointed roof in print) for the inner
 frame's teeth, relieved at the V's point.
 
@@ -16,18 +18,24 @@ window), snapped onto the sleeve from inside. At each end two fingers, 0.8 wide 
 deep, 12 long from a shared root at Y 0, bend in their own plane to snap; each tooth's V keel
 sits face to face on its pocket's V, so no load pushes it out. Four leaf springs (3 x 1.4 x 12)
 carry bumps that press the metal 0.42 (sheet plus coat T 1.62) to 0.75 (T 1.95) once the teeth
-seat (the frame is drawn V_DROP above that). The ring's face is 0.45 off the metal at T 1.95:
+seat (the frame is drawn V_DROP above that). PETG relaxes, so measure the coated pan when it
+comes and print this part with --set pan_t=<T> for 0.6 of press. The ring's face is 0.45 off the metal at T 1.95:
 the springs' stop, and the hard stop for a pull.
 
 Lip door (part="door"): a 2.0 lip lying on the border (its face 4.4 out from the pan) over a
 1.6 body in the border's opening, so each jack takes a 3.6 panel as on the hatch. Six hooks
 (5 wide, 45 degree wedge noses on 2.4 legs) drop through the notches with the door 7 left of
 closed, then it slides right 7 and the hooks run in the grooves; they take every pull, and the
-lip on the border takes every push. A spring tab cut from the lip at the left end (21 long,
+lip on the border takes every push. A tongue under the lip on each side (1.2 x 0.8, |Y| 25.8 to
+27.0) runs in the border's slot and ties the two long walls to the door, so a hook's 45 degree
+pull can't spread the walls apart (a hard pull on the middle pair could, without them); it also
+holds the door's Y play to 0.2. A spring tab cut from the lip at the left end (21 long,
 1.2 thick) drops a 1.0 tooth into the gap the slide leaves at the border's left edge and only
 stops it sliding back. Open: lift the tab with a fingernail, slide left 7, lift off.
 Jacks (provisional until measured): USB-C X 226.5, XT60 267.25, Ethernet 308, all on Y -8
-(case X), as the hatch; six vents 5 x 13.7 at case X 232..312.
+(case X), as the hatch; six vents 5 x 13.7 at case X 232..312. The left hook pair sits at case
+X 215.5, 0.6 clear of the USB-C nut (29.5 estimated); the bottom rib has a zip-tie window
+(3.5 x 1.6) at case X 267 for the XT60 leads, and is cut away round the USB-C nut.
 
 Build: the outer frame goes face down on the bench, the pan inside up over its sleeve, and the
 inner frame presses on from inside until all four fingers click (check each tooth sits in its
@@ -39,7 +47,7 @@ until the tab clicks.
 
 Frame: local x = case X - 263.5, y = case Y, z = case Z - 64.28 (0 at the pan's outer face, out
 of the case positive). Print orientation (part="print"): outer frame and door face down, inner
-frame back face down; no supports. Slice with --set perimeters=4 --set fill_density=40% --set
+frame back face down; no supports (the border slots' roofs are 1.6 bridges). Slice with --set perimeters=4 --set fill_density=40% --set
 enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100 --set overhang_fan_speed_1=80 --set
 overhang_fan_speed_2=50 --set extra_perimeters_on_overhangs=1 --set printer_model=MK3.
 `python models/panochron_port_frame.py` runs fit_check().
@@ -86,11 +94,14 @@ BODY_T = 1.6
 BODY_Y = YW - 0.3
 BODY_X = (-EB + S + 0.3, EB - 0.3)
 RIB = (2.4, 4.0)           # edge rib width, depth below the body
-HOOK_C = (-46.5, 4.5, 52.5)  # hook centers, closed (the hatch's)
+HOOK_C = (-48.0, 4.5, 52.5)  # hook centers, closed (left pair 0.6 clear of the USB-C nut)
 HOOK_W = 5.0
 NOTCH = 6.0
 ZT = -1.9                  # hook nose top at its leg
 TAB = (-LIP[0], -45.0, 7.0, 19.0)    # x free end, x root, y0, y1
+TONGUE = (-56.0, 60.0, 25.8, 27.0, 0.8)  # under the lip, closed: x0, x1, |y| 0, |y| 1, depth
+SLOT_C = 0.2                            # the border slot's clearance round the tongue
+TIE = (267.0 - X0, 3.5, 1.6)            # XT60 leads' tie window in the bottom rib: x, width, height
 JACK_Y = -8.0
 USBC = (226.5 - X0, 22.2, 29.5)       # x, hole, nut
 XT60 = (267.25 - X0, (16.0, 10.0), 28.0, 2.9)
@@ -139,8 +150,8 @@ def pocket_profile(yc):
 
 
 def groove_profile(s):
-    """45 degree top 0.2 above the hook's slope, 45 degree floor (y sign s)."""
-    return [(s * (YW - 0.01), ZT - 0.1 + 0.01), (s * (YW + 1.2), ZT - 1.3), (s * (YW + 1.2), ZT - 1.9), (s * (YW - 0.01), ZT - 3.1 - 0.01)]
+    """45 degree top 0.3 above the hook's slope, 45 degree floor (y sign s)."""
+    return [(s * (YW - 0.01), ZT + 0.01), (s * (YW + 1.2), ZT - 1.2), (s * (YW + 1.2), ZT - 1.9), (s * (YW - 0.01), ZT - 3.1 - 0.01)]
 
 
 # ---------------- outer frame ----------------
@@ -157,6 +168,8 @@ def outer_frame():
             f -= prism_x(groove_profile(s), hx - S - 1.0, hx + HOOK_W + 1.0)
             n0 = hx - S - 0.5
             f -= box(n0, n0 + NOTCH, s * (YW - 0.01), s * (YW + 1.2), ZT - 1.3, BT + 1)
+        t0, t1, ty0, ty1, td = TONGUE
+        f -= box(t0 - S - SLOT_C, t1 + SLOT_C, s * (ty0 - SLOT_C), s * (ty1 + SLOT_C), BT - td - SLOT_C, BT + 1)
     for s in (-1, 1):
         for yc in (TOOTH_YC, -TOOTH_YC):
             x0, x1 = (SX - REACH, SX + 0.2) if s > 0 else (-SX - 0.2, -(SX - REACH))
@@ -167,7 +180,7 @@ def outer_frame():
 
 
 # ---------------- inner frame ----------------
-def _end():
+def _end(bump_top=BUMP_TOP):
     fx0 = SX + 0.3 + F_OUT
     fx1 = fx0 + FW
     sx1 = fx1 + FS
@@ -189,18 +202,27 @@ def _end():
         cuts += box(x0 - sl, x1 + sl, yf - sy * sl, yr, BACK - 1, FRONT + 1)
         tongue = box(x0, x1, yf, yr, BACK, BACK + SPR["t"])
         by = yf + sy * 1.2
-        tongue += box(x0 + 0.5, x1 - 0.5, by - 1.0, by + 1.0, BACK, BUMP_TOP)
+        tongue += box(x0 + 0.5, x1 - 0.5, by - 1.0, by + 1.0, BACK, bump_top)
         springs.append(tongue)
     return cuts, fingers, springs
 
 
-def inner_frame(snap_open=0.0, split=False, spring_dz=0.0, dz=0.0):
+def bump_top(pan_t=None):
+    """The springs' bump top as drawn: nominal (0.42 to 0.75 press over T 1.62 to 1.95), or for a
+    measured pan (sheet plus coat), 0.6 of press, on a 0.2 layer line."""
+    if pan_t is None:
+        return BUMP_TOP
+    z = -pan_t + 0.6 + V_DROP
+    return round(BACK + round((z - BACK) / 0.2) * 0.2, 3)
+
+
+def inner_frame(snap_open=0.0, split=False, spring_dz=0.0, dz=0.0, pan_t=None):
     """Drawn V_DROP above where it seats: pass dz=-V_DROP for the seated position."""
     r = box(-RX, RX, -RY, RY, BACK, FRONT)
     r -= box(-SX - 0.3, SX + 0.3, -SY - 0.6, SY + 0.6, BACK - 1, FRONT + 1)
     moving = []
     for rot in (0, 180):
-        cuts, fingers, springs = _end()
+        cuts, fingers, springs = _end(bump_top(pan_t))
         R = Rot(0, 0, rot)
         r -= R * cuts
         for fn in fingers:
@@ -227,7 +249,14 @@ def door(slide=0.0, tab_lift=0.0, split=False, jacks=True):
     rib += box(bx1 - RIB[0], bx1, -BODY_Y, BODY_Y, zb - RIB[1], zb)
     if jacks:
         rib -= cyl(USBC[0], JACK_Y, zb - 10, zb + 0.01, USBC[2] / 2 + 0.5)
+        rib -= box(USBC[0] - 8.5, USBC[0] + 8.5, -BODY_Y - 1, -BODY_Y + RIB[0] + 1, zb - 10, zb + 0.01)
+        rib -= cyl(ETH[0] + ETH[2] / 2, JACK_Y, zb - 10, zb + 0.01, WASHER / 2 + 0.4)
+    tx, tw, th = TIE
+    rib -= box(tx - tw / 2, tx + tw / 2, -BODY_Y - 1, -BODY_Y + RIB[0] + 1, zb - RIB[1] + 1.2, zb - RIB[1] + 1.2 + th)
     d += rib
+    t0, t1, ty0, ty1, td = TONGUE
+    for s in (-1, 1):
+        d += box(t0, t1, s * ty0, s * ty1, BT - td, BT + 0.01)
     for c in HOOK_C:
         hx = c - HOOK_W / 2
         for s in (-1, 1):
@@ -251,6 +280,7 @@ def door(slide=0.0, tab_lift=0.0, split=False, jacks=True):
     d -= box(tx0 - 1, tx1, ty0 - 0.8, ty1 + 0.8, zb - RIB[1] - 1, BT + 2.1)
     tab = box(tx0, tx1 + 0.01, ty0, ty1, BT + 0.8, BT + 2.0)
     tab += box(-EB + 0.3, -EB + 0.3 + S - 0.6, ty0 + 1, ty1 - 1, BT - 1.0, BT + 0.81)
+    tab += prism_y([(tx1 - 0.8, BT + 0.81), (tx1 + 0.01, BT + 0.81), (tx1 + 0.01, BT + 0.01)], ty0, ty1)   # 45 degree root fill
     for gx in (tx0 + 1.5, tx0 + 3.3):
         tab -= prism_y([(gx, BT + 2.01), (gx + 1.2, BT + 2.01), (gx + 0.6, BT + 1.4)], ty0 + 1, ty1 - 1)
     if tab_lift:
@@ -265,18 +295,19 @@ def _bed(part, x, y):
     return Pos(x - bb.min.X, y - bb.min.Y, -bb.min.Z) * part
 
 
-def build(part: str = "print"):
-    """part: "outer", "inner", "door" (in place), "assembled", or "print" (all three on the bed)."""
+def build(part: str = "print", pan_t: float | None = None):
+    """part: "outer", "inner", "door" (in place), "assembled", or "print" (all three on the bed).
+    pan_t: the coated pan's measured thickness, to set the springs' press to 0.6 (inner frame)."""
     if part == "outer":
         return outer_frame()
     if part == "inner":
-        return inner_frame(dz=-V_DROP)
+        return inner_frame(dz=-V_DROP, pan_t=pan_t)
     if part == "door":
         return door()
     if part == "assembled":
-        return Compound(children=[pan(), outer_frame(), inner_frame(dz=-V_DROP), door()])
+        return Compound(children=[pan(), outer_frame(), inner_frame(dz=-V_DROP, pan_t=pan_t), door()])
     return Compound(children=[_bed(Rot(180, 0, 0) * outer_frame(), 0, 0),
-                              _bed(inner_frame(), 0, 2 * BY + 4),
+                              _bed(inner_frame(pan_t=pan_t), 0, 2 * BY + 4),
                               _bed(Rot(180, 0, 0) * door(), 0, 2 * BY + 2 * RY + 8)])
 
 

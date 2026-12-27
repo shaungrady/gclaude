@@ -6,14 +6,15 @@ parts' settings (PETG, 4 perimeters, 40%). The seam bracket is not here: print t
 
 1  Outer frame, left end: panochron_port_frame's outer frame cut at local x -36 (case X 227.5):
    the border's left edge (the door tab's stop), one hook's groove and notch on each long wall,
-   and the end wall with the inner frame's two V pockets.
-2  Pan coupon: the back pan's opening left end (x -66.5, Y +-26, r 2), 1.8 thick, standing in
-   for the coated 0.063 sheet (about 1.62 to 1.95); "2" on its inside face, clear of the
-   springs. The printed sheet is far less stiff than the aluminum.
+   the slots in the border's face for the door's tongues, and the end wall with the inner
+   frame's two V pockets. Cut open, its long walls are weaker than the real frame's.
+2  Pan coupons: the back pan's opening left end (x -66.5, Y +-26, r 2), 1.6 and 2.0 thick,
+   bracketing the coated 0.063 sheet (about 1.62 to 1.95), each labeled with its thickness on
+   its inside face, clear of the springs. The printed sheet is far less stiff than the aluminum.
 3  Inner frame, left end, cut at x -55: both snap fingers with their teeth and two leaf springs.
    Order: 1 face down on the bench, 2 over its sleeve, push 3 on until both fingers click.
 4  Lip door, left end, cut at x -36, jack holes left out: the lift tab with its tooth and one
-   hook pair, with a rib closing the cut. Drop its hooks through 1's notches, slide right 7
+   hook pair, its two tongues under the lip, and a rib closing the cut. Drop its hooks through 1's notches, slide right 7
    until the tab clicks; lift the tab and slide left to free it.
 5  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, and three tapped M2.5
    posts (pilots 2.3 / 2.5 / 2.7, labeled, 0.4 lead-ins) at the mount's post height (11.2);
@@ -166,7 +167,14 @@ def seam_template(t=1.6, strap=(1.0, 14.2), strap_len=50.0, web_w=8.0, screw_d=3
     return p
 
 
-def frame_pieces(cut_x=-36.0, inner_cut=-55.0, pan_t=1.8):
+def pan_coupon(t, cut_x=-36.0):
+    """The back pan's opening left end, t thick, labeled with t."""
+    pan = PF.box(-95, cut_x, -40, 40, 0, t)
+    pan -= Pos(-66.5 + 34.0, 0, -1) * extrude(RectangleRounded(68.0, 52.0, 2.0), t + 2)
+    return pan + label(f"{t:.1f}", -92.0, -37.0, t, size=5.0)
+
+
+def frame_pieces(cut_x=-36.0, inner_cut=-55.0, pan_t=(1.6, 2.0)):
     """Pieces 1 to 4: the port frame's left end (see the docstring)."""
     from build123d import Rot
     keep = PF.box(-80, cut_x, -40, 40, -20, 20)
@@ -176,14 +184,12 @@ def frame_pieces(cut_x=-36.0, inner_cut=-55.0, pan_t=1.8):
     zb = PF.BT - PF.BODY_T
     d += PF.box(cut_x - PF.RIB[0], cut_x, -PF.BODY_Y, PF.BODY_Y, zb - PF.RIB[1], zb)
     door = Rot(180, 0, 0) * d
-    pan = PF.box(-95, cut_x, -40, 40, 0, pan_t)
-    pan -= Pos(-66.5 + 34.0, 0, -1) * extrude(RectangleRounded(68.0, 52.0, 2.0), pan_t + 2)
-    pan += label("2", -90.0, -36.0, pan_t, size=6.0)
-    return outer, pan, inner, door
+    return outer, [pan_coupon(t, cut_x) for t in pan_t], inner, door
 
 
 def build(gap: float = 6.0):
-    outer, pan, inner, door = frame_pieces()
+    outer, pans, inner, door = frame_pieces()
+    pan = pans[0]
     corner = mount_corner()
     shim = pcb_shim()
 
@@ -194,6 +200,8 @@ def build(gap: float = 6.0):
         x = round(x + p.bounding_box().size.X + gap, 1)
     xc = items[-1].bounding_box().min.X
     items.append(_flat(shim, round(xc, 1), round(items[-1].bounding_box().max.Y + gap, 1)))
+    for k, p in enumerate(pans[1:], 1):
+        items.append(_flat(p, 0, round(k * (pan.bounding_box().size.Y + gap), 1)))
 
     from build123d import Mesher
     for it in items:
