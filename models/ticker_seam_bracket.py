@@ -92,17 +92,21 @@ def build(
         fy = y1 - fin_t if y0 < H / 2 else y0
         for tx in tie_xs:
             part -= Pos(tx - tie_w / 2, fy - 0.1, strap_t + 1.5) * Box(tie_w, fin_t + 0.2, tie_h, align=A)
-    # Ribbon tie tunnel: 1 mm floor, 4.0 x 2.4 opening along Y under a bridged roof, with a
+    # Ribbon tie tunnel: 1 mm floor, 3.2 wide, 1.6 to its eaves and 3.2 at its gable peak, with a
     # 45-degree ramp up to the top at each end, so a tie pushed in one end turns up and out of
     # the other by itself; it then goes around the folded ribbon lying on the roof.
     if ribbon_tie:
         y0, y1 = ribbon_y
         rise = strap_t + 0.1 - 1.0
         roof_lo, roof_hi = y0 + rise + 1.5, y1 - rise - 1.5
-        pts = [(y0, strap_t + 0.1), (y0 + rise, 1.0), (y1 - rise, 1.0), (y1, strap_t + 0.1),
-               (roof_hi, strap_t + 0.1), (roof_hi, 3.4), (roof_lo, 3.4), (roof_lo, strap_t + 0.1)]
+        tw, eave = 3.2, 2.6        # Dec 28 review: a 45-degree gable roof (peak 4.2), not a flat
+        pts = [(y0, strap_t + 0.1), (y0 + rise, 1.0), (y1 - rise, 1.0), (y1, strap_t + 0.1),   # one that sagged
+               (roof_hi, strap_t + 0.1), (roof_hi, eave), (roof_lo, eave), (roof_lo, strap_t + 0.1)]
         prof = Plane.YZ * Polygon(*pts, align=None)
-        part -= Pos(-2.0, 0, 0) * extrude(prof, amount=4.0)
+        part -= Pos(-tw / 2, 0, 0) * extrude(prof, amount=tw)
+        gable = Plane.XZ * Polygon((-tw / 2, eave - 0.01), (tw / 2, eave - 0.01), (0, eave + tw / 2), align=None)
+        g = extrude(gable, amount=roof_hi - roof_lo + 0.02)
+        part -= Pos(0, roof_lo - 0.01 - g.bounding_box().min.Y, 0) * g
 
     # Pockets under the web over the end bosses (x beyond the tie tunnel's walls).
     if boss_pocket > 0:
