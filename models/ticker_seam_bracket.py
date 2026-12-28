@@ -24,8 +24,10 @@ the right one at x > 0. Y up from the panels' bottom edge, Z out of the back, 0 
 the insert tops. In the panel frame of ticker_common, a seam bracket sits at
 x = 320.
 
-Fasteners: 4 x M3 x 10 flanged button head (ISO 7380-2) into the inserts, or plain button
-heads on 7 mm washers: ~5 mm of thread in the 7.67 mm inserts; snug, about 0.2 N m. Zip-tie
+Fasteners: 4 x M3 x 10 pan head on a flat washer (DIN 125, 7 x 0.5; Dec 28, Shaun's kit) into
+the inserts: about 4.5 mm of thread in the 7.67 mm inserts, heads 7.9 above the insert tops
+(the rail shelves 15), washers 1.5 from the fins; or M3 x 10 flanged button head (ISO 7380-2),
+~5 mm of thread. Snug, about 0.2 N m. Zip-tie
 locks go on the fins' inner faces, never on top (the rail shelves are 3 mm above).
 """
 from __future__ import annotations

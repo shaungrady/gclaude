@@ -24,7 +24,9 @@ Bonnet: the Bonnet uses Pi Zero hole spacing, so only the Pi's two GPIO-side hol
 line up with it. There two BRASS M2.5 x 11 male-female standoffs (6 mm stud) thread
 their studs down through the Pi into the tapped posts (about 4.6 mm of thread; nylon
 studs can't cut PETG), and the Bonnet sits on their female ends with M2.5 x 5 or 6
-screws. The other two Pi holes take M2.5 x 8 steel pan heads into tapped posts. So
+screws. The other two Pi holes take the same standoffs (Dec 28: one M2.5 kit, its 5 mm screws
+too short for these holes; checked clear of the USB-C, HDMI and audio jacks, the up-angle plug,
+the Bonnet and the case back), or M2.5 x 8 steel pan heads into tapped posts. So
 the mount goes on the panels first (its M3 screws and the ribbon plugs under the Pi
 stay reachable), then the Pi. gpio_side="screw_up" is the older way (M2.5 x 14 up
 through a counterbore into a female-down standoff; its thread depended on the solder
@@ -39,8 +41,10 @@ Model frame: the seam is at x = 0, panel 1 at x < 0, panel 2 at x > 0 (seen from
 back); Y up from the panels' bottom edge; Z out of the back, 0 at the insert tops. In
 the panel frame of ticker_common it sits at x = 160.
 
-Fasteners: 4 x M3 x 8 flanged button head (ISO 7380-2) into the inserts, or plain button
-heads on 7 mm washers: ~5 mm of thread in the 7.67 mm inserts; snug, about 0.2 N m. Zip ties:
+Fasteners: 4 x M3 x 10 pan head on a flat washer (DIN 125, 7 x 0.5; Dec 28, Shaun's kit) into
+the inserts: about 6.5 mm of thread in the 7.67 mm inserts, heads 5.9 above the insert tops
+(the Pi's board 10.6), washers 0.96 from the fins; or M3 x 8 flanged button head (ISO 7380-2),
+~5 mm of thread. Snug, about 0.2 N m. Zip ties:
 put the locks on the fins' inner faces, never on top (the rail shelves are 3 mm above). Kapton
 on the Pi's solder side helps where the ribbon passes under it. M2.5 into the tapped posts
 (screws and standoff studs): by hand, about 0.15 N m at most, and don't re-tighten later
