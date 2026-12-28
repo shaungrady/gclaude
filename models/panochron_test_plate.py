@@ -13,7 +13,7 @@ parts' settings (PETG, 4 perimeters, 40%). The seam bracket is not here: print t
    its inside face, clear of the springs. The printed sheet is far less stiff than the aluminum.
 3  Inner frame, left end, cut at x -55: both snap fingers with their teeth and two leaf springs.
    Order: 1 face down on the bench, 2 over its sleeve, push 3 on until both fingers click.
-4  Lip door, left end, cut at x -36 (through the USB-C hole): the lift tab with its tooth and one
+4  Lip door, left end, cut at x -36 (no jack holes; the rib cut at the USB-C nut as on the door): the lift tab with its tooth and one
    hook pair, its two tongues under the lip, and a rib closing the cut. Drop its hooks through 1's notches, slide right 7
    until the tab clicks; lift the tab and slide left to free it.
 5  Pi mount corner: a 3 mm band with an M3 slot and the fin beside it, and three tapped M2.5
@@ -180,7 +180,10 @@ def frame_pieces(cut_x=-36.0, inner_cut=-55.0, pan_t=(1.6, 2.0)):
     keep = PF.box(-80, cut_x, -40, 40, -20, 20)
     outer = Rot(180, 0, 0) * (PF.outer_frame() & keep)
     inner = PF.inner_frame() & PF.box(-80, inner_cut, -40, 40, -20, 20)
-    d = PF.door() & keep
+    d = PF.door(jacks=False) & keep
+    zb0 = PF.BT - PF.BODY_T
+    u = PF.USBC[0]
+    d -= PF.box(u - 8.5, u + 8.5, -PF.BODY_Y - 1, -PF.BODY_Y + PF.RIB[0] + 1, zb0 - 10, zb0)   # the real door's rib cut at the USB-C nut
     zb = PF.BT - PF.BODY_T
     d += PF.box(cut_x - PF.RIB[0], cut_x, -PF.BODY_Y, PF.BODY_Y, zb - PF.RIB[1], zb)
     door = Rot(180, 0, 0) * d
