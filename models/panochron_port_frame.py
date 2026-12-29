@@ -306,7 +306,8 @@ def _bed(part, x, y):
 
 def build(part: str = "print", pan_t: float | None = None):
     """part: "outer", "inner", "door" (in place), "assembled", "print" (all three on the bed), or
-    "frames_test" (both frames and a second pair of test-plate end plates, for a snap test).
+    "frames_test" (both frames and a second pair of test-plate end plates, for a snap test), or
+    "door_print" (the door alone, face down).
     pan_t: the coated pan's measured thickness, to set the springs' press to 0.6 (inner frame)."""
     if part == "outer":
         return outer_frame()
@@ -314,6 +315,9 @@ def build(part: str = "print", pan_t: float | None = None):
         return inner_frame(dz=-V_DROP, pan_t=pan_t)
     if part == "door":
         return door()
+    if part == "door_print":
+        # the door alone, face down, for trying on the frames and fitting the jacks
+        return _bed(Rot(180, 0, 0) * door(), 0, 0)
     if part == "frames_test":
         # both frames plus a second 1.6 and 2.0 end plate: with the test plate's two, a matching
         # pair to clamp at the frames' two ends (turn one end's plate end for end)
