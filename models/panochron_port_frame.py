@@ -8,7 +8,8 @@ through the opening, 0.5 clear of the cut edge each side (coat and laser toleran
 corners: long walls 2.0 and end walls 3.0 thick, 8 deep. The border's opening is X +-62.8,
 Y +-23.5. Each long wall has a groove, only where a door hook travels, whose top is a 45 degree
 slope 0.3 above the hook's (it takes the hook's pull), and a notch the hook drops through. The
-border's face has a slot over each long wall (|Y| 25.6 to 27.5, 1.4 deep) for the door's tongue,
+border's face has a slot over each long wall (|Y| 25.6 to 27.5, walls 1.0 deep under a 45 degree
+gable to 1.95, so the slicer never bridges it lengthwise) for the door's tongue,
 7 longer than it for the slide and hidden under the lip. Each end wall has two
 pockets on its outer face with a 45 degree V floor (a pointed roof in print) for the inner
 frame's teeth, relieved at the V's point.
@@ -47,7 +48,7 @@ until the tab clicks.
 
 Frame: local x = case X - 263.5, y = case Y, z = case Z - 64.28 (0 at the pan's outer face, out
 of the case positive). Print orientation (part="print"): outer frame and door face down, inner
-frame back face down; no supports (the border slots' roofs are 1.9 bridges). Slice with --set perimeters=4 --set fill_density=40% --set
+frame back face down; no supports (the border slots' gable roofs need no bridge). Slice with --set perimeters=4 --set fill_density=40% --set
 enable_dynamic_fan_speeds=1 --set overhang_fan_speed_0=100 --set overhang_fan_speed_1=80 --set
 overhang_fan_speed_2=50 --set extra_perimeters_on_overhangs=1 --set printer_model=MK3.
 `python models/panochron_port_frame.py` runs fit_check().
@@ -100,7 +101,9 @@ NOTCH = 6.0
 ZT = -1.9                  # hook nose top at its leg
 TAB = (-LIP[0], -45.0, 7.0, 19.0)    # x free end, x root, y0, y1
 TONGUE = (-56.0, 60.0, 25.7, 27.3, 1.2)  # under the lip, closed: x0, x1, |y| 0, |y| 1, depth
-SLOT = (25.6, 27.5, 1.4, 0.2)            # border slot: |y| 0, |y| 1 (0.1 gap inside, 0.2 out), depth, x clearance
+SLOT = (25.6, 27.5, 1.0, 0.2)            # border slot: |y| 0, |y| 1 (0.1 gap inside, 0.2 out), wall depth, x clearance;
+                                         # a 45 degree gable above the walls (peak 1.95 deep), so no flat roof
+TONGUE_CH = 0.2                          # 45 degree chamfer on the tongue's tip corners, under the gable
 TIE = (262.75 - X0, 3.5, 1.6)           # XT60 leads' tie window in the bottom rib: x, width, height
 JACK_Y = -8.0
 USBC = (226.5 - X0, 22.2, 29.5)       # x, hole, nut
@@ -171,6 +174,9 @@ def outer_frame():
         t0, t1 = TONGUE[:2]
         sy0, sy1, sd, sc = SLOT
         f -= box(t0 - S - sc, t1 + sc, s * sy0, s * sy1, BT - sd, BT + 1)
+        h = (sy1 - sy0) / 2
+        f -= prism_x([(s * sy0, BT - sd + 0.01), (s * sy1, BT - sd + 0.01), (s * (sy0 + h), BT - sd - h)],
+                     t0 - S - sc, t1 + sc)
     for s in (-1, 1):
         for yc in (TOOTH_YC, -TOOTH_YC):
             x0, x1 = (SX - REACH, SX + 0.2) if s > 0 else (-SX - 0.2, -(SX - REACH))
@@ -256,8 +262,10 @@ def door(slide=0.0, tab_lift=0.0, split=False, jacks=True):
     rib -= box(tx - tw / 2, tx + tw / 2, -BODY_Y - 1, -BODY_Y + RIB[0] + 1, zb - RIB[1] + 1.2, zb - RIB[1] + 1.2 + th)
     d += rib
     t0, t1, ty0, ty1, td = TONGUE
+    c = TONGUE_CH
     for s in (-1, 1):
-        d += box(t0, t1, s * ty0, s * ty1, BT - td, BT + 0.01)
+        d += prism_x([(s * ty0, BT + 0.01), (s * ty1, BT + 0.01), (s * ty1, BT - td + c), (s * (ty1 - c), BT - td),
+                      (s * (ty0 + c), BT - td), (s * ty0, BT - td + c)], t0, t1)
     for c in HOOK_C:
         hx = c - HOOK_W / 2
         for s in (-1, 1):
