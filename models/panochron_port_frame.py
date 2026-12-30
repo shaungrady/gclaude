@@ -1,11 +1,14 @@
 """Port frame and lip door for the Panochron's back pan (Dec 27; replaces panochron_port_hatch).
 
-Three PETG parts close the pan's plain 133 x 52 opening (r 2 corners, no notches) and carry
-the three jacks, so the pan comes off without unplugging, as the hatch did:
+Three PETG parts close the pan's plain 84 x 52 opening (r 2 corners, no notches, case X 197..281)
+and carry the USB-C and Ethernet jacks, so the pan comes off without unplugging, as the hatch did.
+Dec 30: the XT60 bolts to the aluminum pan instead (its unplugging force is too much for a printed
+door), so the opening shrank from 133 wide; the snap, hooks, tongues and tab are unchanged, and
+every X size below follows from OPEN (sizes in brackets are for the 84 opening):
 
-Outer frame (part="outer"): a 2.4 border on the pan's outside (X +-72.5, Y +-31) with a sleeve
+Outer frame (part="outer"): a 2.4 border on the pan's outside (X +-SX+6.5 [48], Y +-31) with a sleeve
 through the opening, 0.5 clear of the cut edge each side (coat and laser tolerance), r 2.3
-corners: long walls 2.0 and end walls 3.0 thick, 8 deep. The border's opening is X +-62.8,
+corners: long walls 2.0 and end walls 3.0 thick, 8 deep. The border's opening is X +-SX-3.2 [38.3],
 Y +-23.5. Each long wall has a groove, only where a door hook travels, whose top is a 45 degree
 slope 0.3 above the hook's (it takes the hook's pull), and a notch the hook drops through. The
 border's face has a slot over each long wall (|Y| 25.6 to 27.5, walls 1.0 deep under a 45 degree
@@ -14,7 +17,7 @@ gable to 1.95, so the slicer never bridges it lengthwise) for the door's tongue,
 pockets on its outer face with a 45 degree V floor (a pointed roof in print) for the inner
 frame's teeth, relieved at the V's point.
 
-Inner frame (part="inner"): a ring 4.6 deep, X +-73.5, Y +-28.6 (inside the spring frame's
+Inner frame (part="inner"): a ring 4.6 deep, X +-SX+7.5 [49], Y +-28.6 (inside the spring frame's
 window), snapped onto the sleeve from inside. At each end two fingers, 0.8 wide (X) and 4.6
 deep, 12 long from a shared root at Y 0, bend in their own plane to snap; each tooth's V keel
 sits face to face on its pocket's V, so no load pushes it out. Four leaf springs (3 x 1.4 x 12)
@@ -23,9 +26,9 @@ seat (the frame is drawn V_DROP above that). PETG relaxes, so measure the coated
 comes and print this part with --set pan_t=<T> for 0.6 of press. The ring's face is 0.45 off the metal at T 1.95:
 the springs' stop, and the hard stop for a pull.
 
-Lip door (part="door"): a 2.0 lip (X +-66, Y +-28) lying on the border (its face 4.4 out from the pan) over a
+Lip door (part="door"): a 2.0 lip (X +-SX [41.5], Y +-28) lying on the border (its face 4.4 out from the pan) over a
 1.6 body in the border's opening, so each jack takes a 3.6 panel as on the hatch. Six hooks
-(5 wide, 45 degree wedge noses on 2.4 legs) drop through the notches with the door 7 left of
+(three pairs, 5 wide, 45 degree wedge noses on 2.4 legs) drop through the notches with the door 7 left of
 closed, then it slides right 7 and the hooks run in the grooves; they take every pull, and the
 lip on the border takes every push. A tongue under the lip on each side (1.6 x 1.2, |Y| 25.7 to
 27.3) runs in the border's slot and ties the two long walls to the door, so a hook's 45 degree
@@ -33,15 +36,15 @@ pull can't spread the walls apart (a hard pull on the middle pair could, without
 holds the door's Y play to 0.1 outward per side. A spring tab cut from the lip at the left end (21 long,
 1.2 thick) drops a 1.0 tooth into the gap the slide leaves at the border's left edge and only
 stops it sliding back. Open: lift the tab with a fingernail, slide left 7, lift off.
-Jacks (provisional until measured): USB-C X 226.5, XT60 267.25, Ethernet 308, all on Y -8
-(case X), as the hatch; six vents 5 x 13.7 at case X 232..312. The left hook pair sits at case
-X 215.5, 0.6 clear of the USB-C nut (29.5 estimated); the bottom rib has a zip-tie window
-(3.5 x 1.6) at case X 262.75 for the XT60 leads, and is cut away round the USB-C nut.
+Jacks (provisional until measured): USB-C X 226.5 and Ethernet 259 (case X), on Y -8; the
+Ethernet's ears (estimated 16 out) 1 mm from the USB-C nut; four vents 5 x 13.7 at case X
+243..267. The left hook pair sits at case X 215.5, 0.6 clear of the USB-C nut (29.5 estimated);
+the bottom rib is cut away round the USB-C nut.
 
 Build: the outer frame goes face down on the bench, the pan inside up over its sleeve, and the
 inner frame presses on from inside until all four fingers click (check each tooth sits in its
 V); then the pan goes inside up on the blocks as before. The jacks go on the door at the bench,
-their cables are plugged in, and the door passes on end through the frame's opening (125.6 x
+their cables are plugged in, and the door passes on end through the frame's opening (76.6 x
 47; the door is 55 wide across its lip and about 37 deep with the jacks) to hang below while
 the module goes in. Last, face down: drop the door's hooks through the notches, slide right 7
 until the tab clicks.
@@ -63,22 +66,22 @@ from build123d import (Align, Box, Compound, Cylinder, Plane, Polygon, Pos, Rect
                        Rot, extrude)
 
 A = (Align.MIN,) * 3
-X0 = 263.5                 # case X of the opening's center
+X0 = 239.0                 # case X of the opening's center (Dec 30: X 197..281; it was 263.5, 133 wide)
 Z0 = 64.28                 # case Z of the pan's outer face
 DERIVED: dict = {}
 
 # metal
-OPEN = (133.0, 52.0, 2.0)  # opening, corner radius
+OPEN = (84.0, 52.0, 2.0)   # opening, corner radius (Dec 30: two jacks, the XT60 on the pan; was 133)
 PAN_T = 1.79               # sheet plus coat, nominal (1.62 to 1.95 checked)
 T_MAX = 1.95
 # outer frame
-BX, BY, BT = 72.5, 31.0, 2.4
-SX, SY = 66.0, 25.5        # sleeve outside: 0.5 clear of the opening
+SX, SY = OPEN[0] / 2 - 0.5, 25.5   # sleeve outside: 0.5 clear of the opening
+BX, BY, BT = SX + 6.5, 31.0, 2.4
 WALL, EW, DEPTH, CORNER = 2.0, 3.0, 8.0, 2.3
-EB = 62.8                  # border opening, X half (end walls' inner face 63.0)
+EB = SX - 3.2              # border opening, X half (end walls' inner face SX - 3.0)
 YW = SY - WALL             # long walls' inner face, 23.5
 # inner frame
-RX, RY = 73.5, 28.6
+RX, RY = SX + 7.5, 28.6
 FRONT = -(T_MAX + 0.3)
 RT = 4.6
 BACK = FRONT - RT
@@ -86,30 +89,28 @@ FW, FS, F_OUT, F_LEN = 0.8, 2.4, 0.8, 12.0
 TW, TOP_FLAT, REACH = 4.0, 0.8, 1.5
 TOOTH_YC = F_LEN - TW / 2 + 1.0
 V_DROP = 0.15
-SPR = dict(x0=66.8, w=3.0, t=1.4, free=14.4, root=27.0, slot=0.6)
+SPR = dict(x0=SX + 0.8, w=3.0, t=1.4, free=14.4, root=27.0, slot=0.6)
 BUMP_TOP = BACK + 5.8      # on a 0.2 layer line
 # door
 S = 7.0                    # slide
-LIP = (66.0, 28.0)         # lip half sizes
+LIP = (SX, 28.0)           # lip half sizes
 BODY_T = 1.6
 BODY_Y = YW - 0.3
 BODY_X = (-EB + S + 0.3, EB - 0.3)
 RIB = (2.4, 4.0)           # edge rib width, depth below the body
-HOOK_C = (-48.0, 4.5, 52.5)  # hook centers, closed (left pair 0.6 clear of the USB-C nut)
+HOOK_C = (-SX + 18.0, (-SX + 18.0 + SX - 13.5) / 2, SX - 13.5)  # hook centers, closed (left pair 0.6 clear of the USB-C nut)
 HOOK_W = 5.0
 NOTCH = 6.0
 ZT = -1.9                  # hook nose top at its leg
-TAB = (-LIP[0], -45.0, 7.0, 19.0)    # x free end, x root, y0, y1
-TONGUE = (-56.0, 60.0, 25.7, 27.3, 1.2)  # under the lip, closed: x0, x1, |y| 0, |y| 1, depth
+TAB = (-LIP[0], -LIP[0] + 21.0, 7.0, 19.0)    # x free end, x root, y0, y1
+TONGUE = (-SX + 10.0, SX - 6.0, 25.7, 27.3, 1.2)  # under the lip, closed: x0, x1, |y| 0, |y| 1, depth
 SLOT = (25.6, 27.5, 1.0, 0.2)            # border slot: |y| 0, |y| 1 (0.1 gap inside, 0.2 out), wall depth, x clearance;
                                          # a 45 degree gable above the walls (peak 1.95 deep), so no flat roof
 TONGUE_CH = 0.2                          # 45 degree chamfer on the tongue's tip corners, under the gable
-TIE = (262.75 - X0, 3.5, 1.6)           # XT60 leads' tie window in the bottom rib: x, width, height
 JACK_Y = -8.0
 USBC = (226.5 - X0, 22.2, 29.5)       # x, hole, nut
-XT60 = (267.25 - X0, (16.0, 10.0), 28.0, 2.9)
-ETH = (308.0 - X0, (20.5, 20.5), 25.0, 3.2)
-VENTS = tuple(232.0 + 16 * i - X0 for i in range(6))
+ETH = (259.0 - X0, (20.5, 20.5), 25.0, 3.2)   # its ears (est. 16 out) 1 mm from the USB-C nut
+VENTS = tuple(243.0 + 8 * i - X0 for i in range(4))   # clear of the USB-C nut and the end rib
 VENT = (5.0, 6.6, BODY_Y - RIB[0] - 0.5)
 WASHER = 7.0
 
@@ -134,7 +135,7 @@ def prism_y(pts_xz, y0, y1):
 
 
 def pan(t=PAN_T):
-    p = box(-95, 95, -45, 45, -t, 0)
+    p = box(-SX - 29, SX + 29, -45, 45, -t, 0)
     return p - Pos(0, 0, -3) * extrude(RectangleRounded(*OPEN), 6)
 
 
@@ -258,8 +259,6 @@ def door(slide=0.0, tab_lift=0.0, split=False, jacks=True):
         rib -= cyl(USBC[0], JACK_Y, zb - 10, zb + 0.01, USBC[2] / 2 + 0.5)
         rib -= box(USBC[0] - 8.5, USBC[0] + 8.5, -BODY_Y - 1, -BODY_Y + RIB[0] + 1, zb - 10, zb + 0.01)
         rib -= cyl(ETH[0] + ETH[2] / 2, JACK_Y, zb - 10, zb + 0.01, WASHER / 2 + 0.4)
-    tx, tw, th = TIE
-    rib -= box(tx - tw / 2, tx + tw / 2, -BODY_Y - 1, -BODY_Y + RIB[0] + 1, zb - RIB[1] + 1.2, zb - RIB[1] + 1.2 + th)
     d += rib
     t0, t1, ty0, ty1, td = TONGUE
     c = TONGUE_CH
@@ -274,10 +273,6 @@ def door(slide=0.0, tab_lift=0.0, split=False, jacks=True):
     H = (-20, 20)
     if jacks:
         d -= cyl(USBC[0], JACK_Y, *H, USBC[1] / 2)
-        x, cut, pitch, hd = XT60
-        d -= box(x - cut[0] / 2, x + cut[0] / 2, JACK_Y - cut[1] / 2, JACK_Y + cut[1] / 2, *H)
-        for sx in (-1, 1):
-            d -= cyl(x + sx * pitch / 2, JACK_Y, *H, hd / 2)
         x, cut, pitch, hd = ETH
         d -= box(x - cut[0] / 2, x + cut[0] / 2, JACK_Y - cut[1] / 2, JACK_Y + cut[1] / 2, *H)
         for sx in (-1, 1):
@@ -347,12 +342,11 @@ def fit_check():
     import panochron_port_hatch as H
     zi = Z0 + BT + 2.0 - 3.6                      # jacks' panel back, case Z
     def jb(slide=0.0):
-        u, e, x = USBC[0] + X0 + slide, ETH[0] + X0 + slide, XT60[0] + X0 + slide
+        u, e = USBC[0] + X0 + slide, ETH[0] + X0 + slide
         Y = JACK_Y
         return {"USB-C nut": Pos(u, Y, zi - 3.0) * Cylinder(USBC[2] / 2, 3.0, align=(Align.CENTER, Align.CENTER, Align.MIN)),
                 "USB-C barrel": Pos(u, Y, zi - 30.0) * Cylinder(11.0, 30.0, align=(Align.CENTER, Align.CENTER, Align.MIN)),
-                "Ethernet body": H._cbox(e - 10, e + 10, Y - 10, Y + 10, zi - 28.0, zi),
-                "XT60 with shrink": H._cbox(x - 8, x + 8, Y - 5, Y + 5, zi - 35.0, zi)}
+                "Ethernet body": H._cbox(e - 10, e + 10, Y - 10, Y + 10, zi - 28.0, zi)}
     out = {}
     for d in H.STACK_D:
         g = H.ghosts(d)

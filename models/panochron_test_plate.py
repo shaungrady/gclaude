@@ -167,19 +167,22 @@ def seam_template(t=1.6, strap=(1.0, 14.2), strap_len=50.0, web_w=8.0, screw_d=3
     return p
 
 
-def pan_coupon(t, cut_x=-36.0):
+L0 = -PF.OPEN[0] / 2      # the opening's left edge, local (-66.5 when these pieces were printed, Dec 27)
+
+
+def pan_coupon(t, cut_x=L0 + 30.5):
     """The back pan's opening left end, t thick, labeled with t."""
-    pan = PF.box(-95, cut_x, -40, 40, 0, t)
-    pan -= Pos(-66.5 + 34.0, 0, -1) * extrude(RectangleRounded(68.0, 52.0, 2.0), t + 2)
-    return pan + label(f"{t:.1f}", -92.0, -37.0, t, size=5.0)
+    pan = PF.box(L0 - 28.5, cut_x, -40, 40, 0, t)
+    pan -= Pos(L0 + 34.0, 0, -1) * extrude(RectangleRounded(68.0, 52.0, 2.0), t + 2)
+    return pan + label(f"{t:.1f}", L0 - 25.5, -37.0, t, size=5.0)
 
 
-def frame_pieces(cut_x=-36.0, inner_cut=-55.0, pan_t=(1.6, 2.0)):
+def frame_pieces(cut_x=L0 + 30.5, inner_cut=L0 + 11.5, pan_t=(1.6, 2.0)):
     """Pieces 1 to 4: the port frame's left end (see the docstring)."""
     from build123d import Rot
-    keep = PF.box(-80, cut_x, -40, 40, -20, 20)
+    keep = PF.box(L0 - 15, cut_x, -40, 40, -20, 20)
     outer = Rot(180, 0, 0) * (PF.outer_frame() & keep)
-    inner = PF.inner_frame() & PF.box(-80, inner_cut, -40, 40, -20, 20)
+    inner = PF.inner_frame() & PF.box(L0 - 15, inner_cut, -40, 40, -20, 20)
     d = PF.door(jacks=False) & keep
     zb0 = PF.BT - PF.BODY_T
     u = PF.USBC[0]
