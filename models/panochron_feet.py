@@ -6,7 +6,7 @@ pair and panel 3's right pair). Seam 1-2 carries the Pi mount and seam 2-3 the s
 bracket; those use the seam-side inserts, so the outer pairs are free. Both feet are the
 same part.
 
-Each foot is an upright plate on the panel's back, tilted back with the bar, on a flat
+Each foot is an upright plate on the panel's back (tilt= leans it back), on a flat
 base that runs under the panels to a short toe in front of the LED face and back to a
 tail behind. The plate bears on the rim bands only, on pads around the two holes; the
 rest stands 1 mm off the back, clear of anything on the recess or a slightly proud
@@ -52,12 +52,13 @@ def _prism(pts, width):
 
 
 def build(
-    tilt: float = 5.0,          # degrees back from vertical (0 stands the bar upright)
+    tilt: float = 0.0,          # degrees back from vertical (Dec 30: Shaun wants it upright)
     width: float = 12.0,        # along the bar; the foot centered on the end holes keeps
                                 # 0.6 from the end bosses [P] and 9.9 from the HUB plug
     base_t: float = 4.0,        # base thickness on the desk
     lift: float = 3.0,          # panel's lowest edge above the base
-    toe: float = 18.0,          # base in front of the LED face's bottom edge
+    toe: float = 22.0,          # base in front of the LED face's bottom edge (upright: 22 keeps
+                                # the forward tip force of the 5-degree, 18 mm version)
     tail: float = 60.0,         # base behind the plate's back face
     plate_t: float = 6.0,       # upright plate, back face from the panel's back plane
     relief: float = 1.0,        # plate off the panel between the pads
