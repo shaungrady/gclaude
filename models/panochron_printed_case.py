@@ -7,7 +7,7 @@ What goes where
   edge; printed `press` too tight, so it springs the acrylic against the LEDs. Print it for the
   measured sheet (acrylic_t); the first print has one each for 2.7, 3.0 and 3.3.
 - rib (6): sits on the clip's foot at each panel's two middle inserts, same screw, and runs
-  back to the back plate. Nuts drop into slots for the plates.
+  back to the back plate. Nuts press into slots for the plates.
 - cap (2): the two end walls; each carries two rib-like arms to the bar's outer inserts.
 - runner (2): desk feet under the caps, held by the bottom plate's screws.
 - plates: top, bottom and back, three pieces each, flat, screwed on one by one.
