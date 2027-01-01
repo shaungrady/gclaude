@@ -5,7 +5,9 @@ What goes where
 - clip (10): a C clamp around the panel's top or bottom edge. Its lip holds the acrylic's
   overhang, its foot sits on the panel's rim band over a free M3 insert. Slides on from the
   edge; printed `press` too tight, so it springs the acrylic against the LEDs. Print it for the
-  measured sheet (acrylic_t); the first print has one each for 2.7, 3.0 and 3.3.
+  measured sheet (acrylic_t); the first print has one each for 2.7, 3.0 and 3.3, and two gauge
+  ribs: one in panel 1's top middle hole, one in panel 2's bottom middle hole, so a strip laid
+  between them crosses over the Bonnet's plug and its depth can be read at both ends.
 - rib (6): sits on the clip's foot at each panel's two middle inserts, same screw, and runs
   back to the back plate. Nuts press into slots for the plates.
 - cap (2): the two end walls; each carries two rib-like arms to the bar's outer inserts.
@@ -156,8 +158,8 @@ def rib(depth: float = DEPTH, label: str | None = None, marks=(), width: float =
     if depth >= 40 and not marks:                 # zip-tie window
         p -= rect(40.2, 45.4, 22.5, 29.5, -width, width)
     for m in marks:
-        p -= rect(LEG_IN + 0.01 - 0.1, LEG_IN + 4.2, m - 0.3, m + 0.3, hi - 0.5, hi + 0.1)
-        p -= Pos(hi - 0.5, LEG_IN + 7.9, m) * extrude(
+        p -= rect(LEG_IN + 0.01 - 0.1, LEG_IN + 4.2, m - 0.3, m + 0.3, hi - 0.6, hi + 0.1)
+        p -= Pos(hi - 0.6, LEG_IN + 7.9, m) * extrude(
             Plane(origin=(0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Text(f"{m:.0f}", 4.8, font_style=_BOLD), amount=0.7)
     if label:
         p -= Pos(hi - 0.5, 42.8, depth - 11.0) * extrude(
@@ -231,7 +233,7 @@ def side_plate(piece: str, row: int, depth: float = DEPTH, vents: bool = None):
     xr = _x_ribs(row)[k]
     clips = [xr] + ([END_IN] if piece == "A" else [2 * PITCH + BACK_L - END_IN] if piece == "C" else [])
     for x in clips:
-        p -= rect(Y_IN - 1, Y_OUT + 1, PLATE_FRONT - 1, -11.2, x - W / 2 - 0.3, x + W / 2 + 0.3)
+        p -= rect(Y_IN - 1, Y_OUT + 1, PLATE_FRONT - 1, -11.2, x - W / 2 - 0.8, x + W / 2 + 0.8)
     p -= yhole(xr, TOP_NUT_Z, Y_IN - 1, Y_OUT + 1, 3.8)
     if len(clips) > 1:
         p -= yhole(clips[1], CAP_NUT_Z, Y_IN - 1, Y_OUT + 1, 3.8, dx=2.0)
@@ -248,7 +250,7 @@ def side_plate(piece: str, row: int, depth: float = DEPTH, vents: bool = None):
 
 # Jacks on the back's middle piece: starting positions, from the shell's spec less 1.86 (its X
 # frame; the USB-C moved off panel 2's power plug), sizes [P]/[E] until the owner measures the jacks.
-JACKS = dict(usbc=(215.0, -22.0, 22.2), eth=(257.1, -8.0, 20.5, 25.0, 3.1), xt60=(246.0, 26.0, 16.2, 10.2, 28.0, 2.8))
+JACKS = dict(usbc=(217.0, -20.0, 22.2), eth=(257.1, -8.0, 20.5, 25.0, 3.1), xt60=(246.0, 26.0, 16.2, 10.2, 28.0, 2.8))
 
 
 def back_plate(piece: str, depth: float = DEPTH, ports: bool = True, vents: bool = True):
@@ -346,7 +348,7 @@ def printable(name: str, **kw):
     if name == "rib":
         return _side(rib(**kw))
     if name == "gauge":
-        return _side(rib(depth=65.0, marks=(35, 40, 45, 50, 55), **kw))
+        return _side(rib(depth=75.0, marks=(35, 40, 45, 50, 55, 60, 65), **kw))
     if name == "cap":
         return _side(cap(**kw))
     if name == "runner":
@@ -361,7 +363,7 @@ def printable(name: str, **kw):
 
 
 SETS = {
-    "first": [("clip1", 1), ("clip2", 1), ("clip3", 1), ("gauge", 1)],
+    "first": [("clip1", 1), ("clip2", 1), ("clip3", 1), ("gauge", 2)],
     "clips": [("clip", 10)],
     "ribs": [("rib", 6)],
     "ends": [("cap", 2), ("runner", 2)],
@@ -380,4 +382,8 @@ def build(part: str = "first", gap: float = 6.0, bed: tuple = (240.0, 200.0), **
             x, y, rowh = 0.0, y + rowh + gap, 0.0
         out.append(Pos(x, y, 0) * s)
         x, rowh = x + b.X + gap, max(rowh, b.Y)
-    return out[0] if len(out) == 1 else Compound(children=out)
+    if len(out) == 1:
+        return out[0]
+    c = Compound(children=out)
+    b = c.bounding_box()                     # centered on the MK3's bed, so the 3MF opens ready to slice
+    return Pos(125 - b.center().X, 105 - b.center().Y, 0) * c
