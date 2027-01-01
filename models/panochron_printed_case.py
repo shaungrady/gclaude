@@ -28,10 +28,17 @@ replace 2 of the plate screws).
 
 Print orientation: clip, rib on their sides (the profile on the bed), cap outer face down,
 runner desk face up, plates outside face down. No supports. PETG, 4 perimeters, 40%.
+Ends and plates: elefant_foot_compensation=0 (their bed chamfers and 45 degree edges already step
+in; with it, layer 2's outer line hangs in the air). Plates: fill_density=100%,
+fill_pattern=rectilinear, brim_width=5; the back plates one to a bed.
+
+Order the sheet 494 +0/-1 (it grows about 0.9 in length when the case is warm) and black its
+edges. Lift the bar by its ends, not by the plates.
 """
 from __future__ import annotations
 
 import sys
+from inspect import signature
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -58,6 +65,7 @@ ACR_L, ACR_H, ACR_T = 494.0, 96.5, 3.0
 
 W = 11.0                             # clip and rib width along the bar
 PL = 2.4                             # plates and walls
+STIFF = 0.8                          # top and bottom plates: this much thicker inside, between the ribs
 Y_IN = ACR_H / 2 + 0.5               # inner face of clip walls and plates: 48.75
 Y_OUT = Y_IN + PL                    # 51.15
 ARM_IN = FACE_H2 + 0.67              # clip arm's inner face: 40.5, room for the arm to bend in
@@ -73,10 +81,16 @@ NUT_T, NUT_AF, NUT_WALL = 2.7, 5.7, 2.4
 NUT_MOUTH = 5.4                      # the slot's mouth: the nut is pushed past it, so it stays put
 DEPTH = 43.5                         # inside depth behind the insert tops: the shell's own
 TOP_NUT_Z = 15.0                     # plate screw on a rib
+REAR_NUT = 17.0                      # a second plate screw on each rib, this far from its end, if deeper than 50
 CAP_NUT_Z = 30.0                     # plate and runner screw on a cap
 CAP_FRONT_NUT_Z = -4.0               # the runner's second screw (bottom only)
 WALL_X = CENTER_X - ACR_L / 2 - 0.5  # inner face of the left end wall
 CAP_L = END_IN - WALL_X + W / 2      # arm length from the wall's inner face
+
+
+def rib_nuts(depth):
+    """z of the screws that hold a top or bottom plate to its rib."""
+    return (TOP_NUT_Z, depth - REAR_NUT) if depth > 50 else (TOP_NUT_Z,)
 
 
 def ext(pts, x0, x1):
@@ -124,7 +138,7 @@ def nut_z(x, y, zend, x_open, tip=7.9):
 def clip(acrylic_t: float = ACR_T, press: float = 0.2, lip: float = 3.5, lip_t: float = 2.0,
          width: float = W, dots: int = 0):
     """lip 3.5 from the wall: 3.0 over the sheet. press: how much the jaw is printed too tight
-    (0.2: about 6 N a clip; good for sheets from 0.1 under to 0.2 over acrylic_t). dots: marks on the foot."""
+    (0.2: about 8 N a clip; good for sheets from 0.1 under to 0.2 over acrylic_t). dots: marks on the foot."""
     zl = FACE_Z - acrylic_t + press            # lip's inner face, unsprung
     zb = FACE_Z + 0.8                               # the jaw's back stop, 0.8 behind the sheet
     zs = -11.5
@@ -153,7 +167,8 @@ def rib(depth: float = DEPTH, label: str | None = None, marks=(), width: float =
     p = ext(_rib_profile(depth), -width / 2, width / 2)
     hi = width / 2
     p -= zhole(0, ROW, FOOT_T - 0.1, FOOT_T + RIB_FOOT + 0.1, 3.4, dy=1.0)
-    p -= nut_y(0, TOP_NUT_Z, hi)
+    for z in rib_nuts(depth) if not marks else (TOP_NUT_Z,):
+        p -= nut_y(0, z, hi)
     p -= nut_z(0, HOLE_Y, depth, hi)
     if depth >= 40 and not marks:                 # zip-tie window
         p -= rect(40.2, 45.4, 22.5, 29.5, -width, width)
@@ -204,6 +219,8 @@ def runner(depth: float = DEPTH, acrylic_t: float = ACR_T, h: float = 6.0, floor
     p = rect(-Y_OUT - h, -Y_OUT, z0, z1, END_IN - W / 2, END_IN + W / 2)
     p = fillet(p.edges().filter_by(Axis.Y), 3.0)
     p = chamfer(p.faces().sort_by(Axis.Y)[0].edges(), 0.6)
+    # A shallow channel keeps it clear of the end clip; 9 long, so it prints as a short bridge.
+    p -= rect(-Y_OUT - 0.8, -Y_OUT + 0.1, FACE_Z - acrylic_t - 2.4, -11.0, END_IN - W, END_IN + W)
     for z in (CAP_NUT_Z, CAP_FRONT_NUT_Z):
         p -= yhole(END_IN, z, -Y_OUT - h - 0.1, -Y_OUT - floor, 7.8)
         p -= yhole(END_IN, z, -Y_OUT - h - 0.1, -Y_OUT + 0.1, 3.6)
@@ -232,9 +249,20 @@ def side_plate(piece: str, row: int, depth: float = DEPTH, vents: bool = None):
     p = Pos(0, 0, PLATE_FRONT) * extrude(Plane.XY * Polygon(*pts, align=None), amount=depth - 0.2 - PLATE_FRONT)
     xr = _x_ribs(row)[k]
     clips = [xr] + ([END_IN] if piece == "A" else [2 * PITCH + BACK_L - END_IN] if piece == "C" else [])
+    # Thicker inside, all but where the ribs and caps sit; the seams' 45 degrees run on through it.
+    sl, sr = (STIFF if left[0] != left[1] else 0) * (1 if left[1] > left[0] else -1), (STIFF if right[0] != right[1] else 0) * (1 if right[1] > right[0] else -1)
+    pad = Pos(0, 0, PLATE_FRONT + 0.5) * extrude(Plane.XY * Polygon(
+        (left[1] + sl, Y_IN - STIFF), (right[1] + sr, Y_IN - STIFF), (right[1], Y_IN + 0.01), (left[1], Y_IN + 0.01), align=None),
+        amount=depth - 0.7 - PLATE_FRONT)
+    for x in clips:
+        e = W / 2 + 0.8
+        lo, hi = (WALL_X - 1, x + e) if piece == "A" and x == END_IN else (x - e, 2 * CENTER_X - WALL_X + 1) if len(clips) > 1 and x == clips[1] else (x - e, x + e)
+        pad -= rect(Y_IN - STIFF - 1, Y_IN, -50, depth + 50, lo, hi)
+    p += pad
     for x in clips:
         p -= rect(Y_IN - 1, Y_OUT + 1, PLATE_FRONT - 1, -11.2, x - W / 2 - 0.8, x + W / 2 + 0.8)
-    p -= yhole(xr, TOP_NUT_Z, Y_IN - 1, Y_OUT + 1, 3.8)
+    for z in rib_nuts(depth):
+        p -= yhole(xr, z, Y_IN - 1, Y_OUT + 1, 3.8)
     if len(clips) > 1:
         p -= yhole(clips[1], CAP_NUT_Z, Y_IN - 1, Y_OUT + 1, 3.8, dx=2.0)
         if row < 0:
@@ -271,7 +299,7 @@ def back_plate(piece: str, depth: float = DEPTH, ports: bool = True, vents: bool
     spans = {"A": [(112, 156)], "B": [(s1 + 4, 200), (272, s2 - 4)], "C": [(s2 + 4, s2 + 48)]}[piece]
     for xa, xb in spans:
         for s in (1, -1):
-            ya, yb = sorted((s * (Y_IN - 0.2 - 2.4), s * (Y_IN - 0.2)))
+            ya, yb = sorted((s * (Y_IN - STIFF - 0.2 - 2.4), s * (Y_IN - STIFF - 0.2)))
             p += rect(ya, yb, z0 - 6.0, z0 + 0.01, xa, xb)
     for x, y in holes:
         p -= zhole(x, y, z0 - 1, z1 + 1, 3.8)
@@ -339,7 +367,17 @@ def _side(s):                 # profile on the bed, +x up
     return _bed(Rot(0, -90, 0) * s)
 
 
+PARTS = dict(clip=clip, rib=rib, gauge=rib, cap=cap, runner=runner, top=side_plate, bottom=side_plate, back=back_plate)
+
+
 def printable(name: str, **kw):
+    """Options a part doesn't have are left out, so depth and acrylic_t can go to any set."""
+    f = next(v for k, v in PARTS.items() if name.startswith(k))
+    drop = {"gauge": ("depth", "marks")}.get(name, ()) + (("acrylic_t", "dots") if name in ("clip1", "clip2", "clip3") else ())
+    unknown = set(kw) - {"depth", "acrylic_t"} - set(signature(f).parameters)
+    if unknown:
+        raise TypeError(f"{name} has no option {sorted(unknown)}")
+    kw = {k: v for k, v in kw.items() if k in signature(f).parameters and k not in drop}
     if name == "clip":
         return _side(clip(**kw))
     if name in ("clip1", "clip2", "clip3"):                  # one, two, three dots: 2.7, 3.0, 3.3 sheets
@@ -382,8 +420,6 @@ def build(part: str = "first", gap: float = 6.0, bed: tuple = (240.0, 200.0), **
             x, y, rowh = 0.0, y + rowh + gap, 0.0
         out.append(Pos(x, y, 0) * s)
         x, rowh = x + b.X + gap, max(rowh, b.Y)
-    if len(out) == 1:
-        return out[0]
-    c = Compound(children=out)
+    c = out[0] if len(out) == 1 else Compound(children=out)
     b = c.bounding_box()                     # centered on the MK3's bed, so the 3MF opens ready to slice
     return Pos(125 - b.center().X, 105 - b.center().Y, 0) * c
